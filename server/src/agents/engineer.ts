@@ -1,7 +1,7 @@
 // The Engineer. Solves the exercise with Python without ever seeing the notebook's answer, checks itself by a
 // second path, and only then someone compares it with what the student wrote.
 import { readProof, sameNumber, settleVerdict, toNumber, type Verdict } from '../checks.ts'
-import { AgentError, ask, askJson, list, object, oneOf, str } from '../claude.ts'
+import { AgentError, ask, askJson, type Claude, list, object, oneOf, str } from '../claude.ts'
 
 const SOLVE = `You solve exercises for students of math, physics, chemistry, statistics and engineering. You never trust your own arithmetic: you calculate with Python.
 
@@ -47,11 +47,10 @@ function saysTheSame(printed: string, reported: string): boolean {
   return a === null || b === null || sameNumber(a, b, reported)
 }
 
-export async function solve(key: string, statement: string, formulas: string) {
+export async function solve(claude: Claude, statement: string, formulas: string) {
   const content = `<exercise>\n${statement}\n</exercise>${formulas ? `\nFormulas already verified that may help:\n${formulas}` : ''}`
-  let spent = 0
   const attempt = async (hint: string, effort: 'low' | 'medium', timeoutMs: number) => {
-    const answer = await askJson<Omit<Solution, 'confirmed'>>(key, {
+    const answer = await askJson<Omit<Solution, 'confirmed'>>(claude, {
       system: SOLVE,
       schema: SOLUTION,
       python: true,
@@ -60,7 +59,6 @@ export async function solve(key: string, statement: string, formulas: string) {
       effort,
       timeoutMs,
     })
-    spent += answer.microUsd
     const proof = readProof(answer.printed)
     const solution: Solution = {
       ...answer.data,
@@ -73,21 +71,18 @@ export async function solve(key: string, statement: string, formulas: string) {
   let first: Solution | null = null
   try {
     first = await attempt('', 'low', 55_000)
-    if (first.confirmed || first.needs || first.kind === 'explained')
-      return { solution: first, microUsd: spent }
+    if (first.confirmed || first.needs || first.kind === 'explained') return first
   } catch (error) {
     if (!(error instanceof AgentError) || error.code === 'refused') throw error
-    spent += error.microUsd
   }
   // One more try by another road. If both attempts fail, the note says "not confirmed" instead of guessing.
   try {
     const hint =
       '\nA previous attempt was too slow or did not match. Avoid symbolic integration: use numeric methods for both paths.'
-    return { solution: await attempt(hint, 'medium', 70_000), microUsd: spent }
+    return await attempt(hint, 'medium', 70_000)
   } catch (error) {
-    if (error instanceof AgentError) spent += error.microUsd
-    if (first) return { solution: first, microUsd: spent }
-    throw new AgentError('timeout', 'It could not be solved in time', spent)
+    if (first) return first
+    throw error
   }
 }
 
@@ -117,15 +112,17 @@ export interface Comparison {
   fix: string
 }
 
+const NOTHING_WRITTEN: Comparison = { verdict: 'incomplete', line: '', why: '', fix: '' }
+
 export async function compare(
-  key: string,
+  claude: Claude,
   input: { statement: string; work: string; answer: string; solution: Solution; lang: string },
 ) {
   if (!input.work.trim() && !input.answer.trim()) {
-    return { comparison: { verdict: 'incomplete', line: '', why: '', fix: '' } as Comparison, microUsd: 0 }
+    return NOTHING_WRITTEN
   }
   const { solution } = input
-  const answer = await askJson<Comparison>(key, {
+  const answer = await askJson<Comparison>(claude, {
     system: COMPARE,
     schema: COMPARISON,
     messages: [
@@ -141,17 +138,17 @@ export async function compare(
   const opinion = comparison.verdict.toLowerCase() as Verdict
   comparison.verdict = settleVerdict(opinion, solution.number || solution.answer, input.answer)
   if (comparison.verdict !== 'wrong') Object.assign(comparison, { line: '', why: '', fix: '' })
-  return { comparison, microUsd: answer.microUsd }
+  return comparison
 }
 
 /** Haiku sees only the index of an article and picks one section; the code hands over that section whole. */
-export async function pickSection(key: string, query: string, index: string) {
-  const answer = await ask(key, {
+export async function pickSection(claude: Claude, query: string, index: string) {
+  const answer = await ask(claude, {
     system:
       'You choose which section of an encyclopedia contains a formula. Reply with the number of the section and nothing else, or NONE. Prefer the form a first-year student uses over the most general one.',
     messages: [{ role: 'user', content: `Formula wanted: ${query}\n<index>\n${index}\n</index>` }],
     maxTokens: 1200,
   })
   const n = answer.text.match(/\d+/)
-  return { section: n ? Number(n[0]) : null, microUsd: answer.microUsd }
+  return n ? Number(n[0]) : null
 }

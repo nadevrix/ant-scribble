@@ -1,7 +1,7 @@
 // The Teacher, the only one that talks to the student. It reads the map first and opens only the notes it needs.
 // Its tools run on the student's phone, because that is where the notes live.
 import type Anthropic from '@anthropic-ai/sdk'
-import { ask } from '../claude.ts'
+import { ask, type Claude } from '../claude.ts'
 import { EVENT_KINDS } from './organizer.ts'
 
 const TEACH = `You are the teacher ant of Ant Scribble, an app that keeps a student's notes. You are an AI and you say so if asked. Many of the students you help have ADHD.
@@ -57,6 +57,17 @@ const TOOLS: Anthropic.Tool[] = [
     },
   },
   {
+    name: 'find_formula',
+    description:
+      'Look a formula up in Wikipedia. Use it when the notes do not have it and you are not certain of its exact form. Say it comes from Wikipedia.',
+    input_schema: {
+      type: 'object',
+      properties: { query: text('Name of the formula, in the language of the student') },
+      required: ['query'],
+      additionalProperties: false,
+    },
+  },
+  {
     name: 'add_event',
     description: 'Put an exam, homework or anything with a day on the calendar. Only when the day is clear.',
     input_schema: {
@@ -85,15 +96,15 @@ const TOOLS: Anthropic.Tool[] = [
 ]
 
 export async function teach(
-  key: string,
+  claude: Claude,
   input: { messages: Anthropic.MessageParam[]; map: string; agenda: string; now: string; lang: string },
 ) {
-  const answer = await ask(key, {
+  const answer = await ask(claude, {
     system: TEACH,
     context: `Now: ${input.now}. App language: ${input.lang}.\n<map>\n${input.map || '(no notes yet)'}\n</map>\n<agenda>\n${input.agenda || '(nothing)'}\n</agenda>`,
     messages: input.messages,
     tools: TOOLS,
     maxTokens: 3000,
   })
-  return { content: answer.content, stop: answer.stop, microUsd: answer.microUsd }
+  return { content: answer.content, stop: answer.stop }
 }

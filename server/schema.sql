@@ -18,3 +18,7 @@ CREATE TABLE IF NOT EXISTS formulas (
   found TEXT NOT NULL,
   created TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS salts (
+  day TEXT PRIMARY KEY,
+  key TEXT NOT NULL
+);

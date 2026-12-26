@@ -2,7 +2,7 @@
 // It never solves anything and never talks to the student.
 
 import { isDay } from '../checks.ts'
-import { askJson, flag, list, object, oneOf, str } from '../claude.ts'
+import { askJson, type Claude, flag, list, object, oneOf, str } from '../claude.ts'
 
 export const EVENT_KINDS = ['exam', 'homework', 'project', 'reading', 'class', 'other']
 
@@ -68,7 +68,7 @@ const PAGE = object({
 })
 
 export async function readPage(
-  key: string,
+  claude: Claude,
   input: { image?: string; mime?: string; text?: string; today: string; lang: string },
 ) {
   const source = input.image
@@ -81,7 +81,7 @@ export async function readPage(
         },
       }
     : { type: 'text' as const, text: `<page>\n${input.text}\n</page>` }
-  const answer = await askJson<Page>(key, {
+  const answer = await askJson<Page>(claude, {
     system: READ,
     schema: PAGE,
     messages: [
@@ -108,7 +108,7 @@ export async function readPage(
     if (!page.body.includes(`[[ex:${i + 1}]]`)) page.body += `\n\n[[ex:${i + 1}]]`
   })
   page.body = page.body.replace(/\[\[ex:(\d+)\]\]/g, (mark, n) => (page.exercises[Number(n) - 1] ? mark : ''))
-  return { page, microUsd: answer.microUsd }
+  return page
 }
 
 const FILE = `You keep a student's notes in order. You get one note and the map of folders that already exist, and you choose where the note goes.
@@ -137,10 +137,10 @@ export interface Place {
 }
 
 export async function fileNote(
-  key: string,
+  claude: Claude,
   input: { title: string; text: string; map: string; wish: string },
 ) {
-  const answer = await askJson<Place>(key, {
+  const answer = await askJson<Place>(claude, {
     system: FILE,
     schema: PLACE,
     messages: [
@@ -153,7 +153,7 @@ export async function fileNote(
   })
   const place = answer.data
   place.line = place.line.replace(/\s+/g, ' ').slice(0, 110)
-  return { place, microUsd: answer.microUsd }
+  return place
 }
 
 const PLAN = `You help a student with ADHD start. Starting is the hard part, not understanding.
@@ -175,8 +175,8 @@ const STEPS = object({
   ),
 })
 
-export async function planSteps(key: string, input: { event: string; notes: string; lang: string }) {
-  const answer = await askJson<{ steps: { text: string; minutes: number; note: string }[] }>(key, {
+export async function planSteps(claude: Claude, input: { event: string; notes: string; lang: string }) {
+  const answer = await askJson<{ steps: { text: string; minutes: number; note: string }[] }>(claude, {
     system: PLAN,
     schema: STEPS,
     messages: [
@@ -192,5 +192,5 @@ export async function planSteps(key: string, input: { event: string; notes: stri
     minutes: i === 0 ? 2 : Math.min(25, Math.max(5, step.minutes)),
     note: input.notes.includes(`(${step.note})`) ? step.note : '',
   }))
-  return { steps, microUsd: answer.microUsd }
+  return steps
 }

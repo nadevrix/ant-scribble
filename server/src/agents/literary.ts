@@ -1,7 +1,7 @@
 // The Literary one. Fixes spelling and tangled sentences. Formulas are hidden from it, and code rejects the
 // result if a number changed or a formula went missing.
 import { hideFormulas, safePolish } from '../checks.ts'
-import { askJson, list, object, str } from '../claude.ts'
+import { askJson, type Claude, list, object, str } from '../claude.ts'
 
 const POLISH = `You fix the spelling, accents and punctuation of a student's notes, and untangle sentences that cannot be understood.
 
@@ -23,9 +23,9 @@ export interface Change {
   after: string
 }
 
-export async function polish(key: string, input: { text: string }) {
+export async function polish(claude: Claude, input: { text: string }) {
   const hidden = hideFormulas(input.text)
-  const answer = await askJson<{ text: string; changes: Change[] }>(key, {
+  const answer = await askJson<{ text: string; changes: Change[] }>(claude, {
     system: POLISH,
     schema: POLISHED,
     messages: [{ role: 'user', content: `<notes>\n${hidden.text}\n</notes>` }],
@@ -34,6 +34,6 @@ export async function polish(key: string, input: { text: string }) {
   })
   const text = safePolish(hidden.text, answer.data.text, hidden.kept)
   return text === null
-    ? { text: input.text, changes: [], rejected: true, microUsd: answer.microUsd }
-    : { text, changes: answer.data.changes.slice(0, 6), rejected: false, microUsd: answer.microUsd }
+    ? { text: input.text, changes: [], rejected: true }
+    : { text, changes: answer.data.changes.slice(0, 6), rejected: false }
 }

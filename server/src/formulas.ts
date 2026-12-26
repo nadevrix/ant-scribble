@@ -1,6 +1,7 @@
 // Looks a formula up in Wikipedia. An early version cut the article by letters and lost half of the formulas, so
 // now the agent reads only the index, picks one section, and the code hands that section over whole.
 import { pickSection } from './agents/engineer.ts'
+import type { Claude } from './claude.ts'
 
 export interface Found {
   title: string
@@ -58,13 +59,13 @@ export function sectionsWithFormulas(article: string, wikitext: string): Section
     .filter((section, i) => i % 2 === 0 && /<math/i.test(section.wikitext))
 }
 
-export async function findFormula(db: D1Database, key: string, query: string, lang: string) {
+export async function findFormula(db: D1Database, claude: Claude, query: string, lang: string) {
   const id = `${lang}:${query.toLowerCase().replace(/\s+/g, ' ').trim()}`
   const saved = await db
     .prepare('SELECT found FROM formulas WHERE query = ?')
     .bind(id)
     .first<{ found: string }>()
-  if (saved) return { found: JSON.parse(saved.found) as Found, microUsd: 0 }
+  if (saved) return JSON.parse(saved.found) as Found
 
   const search = await wiki(lang, { action: 'query', list: 'search', srsearch: query, srlimit: '3' })
   const sections: Section[] = []
@@ -73,11 +74,11 @@ export async function findFormula(db: D1Database, key: string, query: string, la
     const page = await wiki(lang, { action: 'parse', page: hit.title, prop: 'wikitext', redirects: '1' })
     sections.push(...sectionsWithFormulas(hit.title, String(page.parse?.wikitext ?? '')))
   }
-  if (!sections.length) return { found: null, microUsd: 0 }
+  if (!sections.length) return null
   const index = sections.map((s, i) => `${i}. ${s.article} > ${s.heading || '(introduction)'}`).join('\n')
-  const picked = await pickSection(key, query, index)
-  const section = picked.section === null ? undefined : sections[picked.section]
-  if (!section) return { found: null, microUsd: picked.microUsd }
+  const picked = await pickSection(claude, query, index)
+  const section = picked === null ? undefined : sections[picked]
+  if (!section) return null
   const found: Found = {
     title: section.article,
     section: section.heading,
@@ -88,5 +89,5 @@ export async function findFormula(db: D1Database, key: string, query: string, la
     .prepare('INSERT OR REPLACE INTO formulas (query, found) VALUES (?, ?)')
     .bind(id, JSON.stringify(found))
     .run()
-  return { found, microUsd: picked.microUsd }
+  return found
 }

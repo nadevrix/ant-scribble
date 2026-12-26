@@ -30,17 +30,22 @@ export interface Answer {
   stop: string | null
   /** What Python printed, one entry per run that ended without an error. */
   printed: string[]
-  microUsd: number
+}
+
+/** One per request. Everything it spends lands in `spent`, also when a call fails halfway. */
+export interface Claude {
+  key: string
+  /** Micro-dollars */
+  spent: number
+  /** A call never came back, so nobody knows what it cost: the money set aside is not returned. */
+  unknown: boolean
 }
 
 export class AgentError extends Error {
   code: 'refused' | 'too_long' | 'timeout' | 'busy' | 'failed'
-  /** Failed calls are paid too, so they count against the daily budget. */
-  microUsd: number
-  constructor(code: AgentError['code'], message: string, microUsd = 0) {
+  constructor(code: AgentError['code'], message: string) {
     super(message)
     this.code = code
-    this.microUsd = microUsd
   }
 }
 
@@ -63,15 +68,19 @@ export function printedBy(content: Anthropic.ContentBlock[]): string[] {
   return out
 }
 
-export async function ask(key: string, request: Ask): Promise<Answer> {
-  const client = new Anthropic({ apiKey: key, maxRetries: 1, timeout: request.timeoutMs ?? 60_000 })
+export async function ask(claude: Claude, request: Ask): Promise<Answer> {
+  const client = new Anthropic({
+    apiKey: claude.key,
+    // A hidden retry would be a hidden cost: whoever calls decides if it is worth trying again.
+    maxRetries: 0,
+    timeout: request.timeoutMs ?? 60_000,
+  })
   const system: Anthropic.TextBlockParam[] = [{ type: 'text', text: request.system }]
   if (request.context) {
     system.push({ type: 'text', text: request.context, cache_control: { type: 'ephemeral' } })
   }
   const messages = [...request.messages]
   const content: Anthropic.ContentBlock[] = []
-  let microUsd = 0
   let container: string | undefined
   let stop: string | null = null
 
@@ -93,8 +102,10 @@ export async function ask(key: string, request: Ask): Promise<Answer> {
         },
       })
     } catch (error) {
-      if (error instanceof Anthropic.APIConnectionTimeoutError)
-        throw new AgentError('timeout', 'Took too long', microUsd)
+      if (error instanceof Anthropic.APIConnectionError) {
+        claude.unknown = true
+        throw new AgentError('timeout', 'Took too long')
+      }
       if (error instanceof Anthropic.RateLimitError) throw new AgentError('busy', 'Too many requests')
       if (error instanceof Anthropic.APIError) {
         console.error('claude', error.status, error.message)
@@ -102,7 +113,7 @@ export async function ask(key: string, request: Ask): Promise<Answer> {
       }
       throw error
     }
-    microUsd += costOf(reply.usage)
+    claude.spent += costOf(reply.usage)
     content.push(...reply.content)
     stop = reply.stop_reason
     if (stop !== 'pause_turn') break
@@ -110,24 +121,24 @@ export async function ask(key: string, request: Ask): Promise<Answer> {
     container = reply.container?.id
   }
 
-  if (stop === 'refusal') throw new AgentError('refused', 'Claude declined this one', microUsd)
-  if (stop === 'max_tokens') throw new AgentError('too_long', 'The answer did not fit', microUsd)
+  if (stop === 'refusal') throw new AgentError('refused', 'Claude declined this one')
+  if (stop === 'max_tokens') throw new AgentError('too_long', 'The answer did not fit')
 
   const texts = content.filter((block) => block.type === 'text').map((block) => block.text)
   // With Python in the middle, the JSON is always in the last text block.
   const text = request.schema ? (texts.at(-1) ?? '') : texts.join('')
-  return { text, content, stop, printed: printedBy(content), microUsd }
+  return { text, content, stop, printed: printedBy(content) }
 }
 
 export async function askJson<T>(
-  key: string,
+  claude: Claude,
   request: Ask & { schema: Json },
 ): Promise<Answer & { data: T }> {
-  const answer = await ask(key, request)
+  const answer = await ask(claude, request)
   try {
     return { ...answer, data: JSON.parse(answer.text) as T }
   } catch {
-    throw new AgentError('failed', 'The answer was not valid JSON', answer.microUsd)
+    throw new AgentError('failed', 'The answer was not valid JSON')
   }
 }
 
