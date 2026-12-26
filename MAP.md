@@ -22,7 +22,7 @@ brand/    How the ant is drawn: Blender, then a pencil filter in Python
 | `src/chat.ts`     | Accepts only the shapes of message the teacher uses                                          |
 | `src/formulas.ts` | Formulas from Wikipedia, cut by section so they stay whole, cached in D1                     |
 | `src/agents/`     | One file per ant: instructions, tools and the shape of the answer                            |
-| `eval/`           | 64 exercises, half with a planted mistake, and the script that measures the engineer         |
+| `eval/`           | 64 exercises, 29 with a planted mistake, and the script that measures the engineer           |
 
 Nothing about a student is stored: the database has counters, cached formulas and reported answers.
 

@@ -62,12 +62,12 @@ Reading a page and solving its two exercises costs about **$0.004**.
 
 We wrote 64 exercises from calculus, algebra, physics, chemistry and statistics, planted a mistake in 29 of them, and ran them all twice:
 
-| | |
-| --- | --- |
-| Planted mistakes found | 58 of 58 |
-| Exact line quoted | 57 of 58 |
-| Correct answers accepted | 68 of 70 |
-| Correct answers called wrong | 0 of 70 |
+|                              |          |
+| ---------------------------- | -------- |
+| Planted mistakes found       | 58 of 58 |
+| Exact line quoted            | 57 of 58 |
+| Correct answers accepted     | 68 of 70 |
+| Correct answers called wrong | 0 of 70  |
 
 In the two that are missing, the app didn't decide. In the first version two correct answers were called wrong, which is why Python now has to prove it. 28 of the exercises were written after that change.
 
