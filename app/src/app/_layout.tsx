@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { startBoss } from '../data/boss'
+import { keepCopy } from '../data/offline'
 import { startReminders } from '../data/reminders'
 import { load, useStore } from '../data/store'
 import { respectLessMotion } from '../ui/Ant'
@@ -25,6 +26,7 @@ async function start() {
   startBoss()
   startReminders()
   respectLessMotion()
+  keepCopy()
 }
 
 export default function Layout() {

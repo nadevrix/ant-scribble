@@ -8,7 +8,7 @@
     "web": "expo start --web",
     "types": "tsc --noEmit",
     "test": "node --test --experimental-strip-types \"test/*.test.ts\"",
-    "build": "expo export --platform web --output-dir ../server/public/app"
+    "build": "expo export --platform web --output-dir ../server/public/app && node scripts/offline.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/atkinson-hyperlegible-next": "^0.4.1",

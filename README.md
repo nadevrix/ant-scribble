@@ -61,6 +61,8 @@ Reading a page and solving its two exercises costs about **$0.004**.
 
 Notes, dates and grades live on your device. Photos and text go to Claude only while the ants work, and our server doesn't keep them. Photos are deleted from the app as soon as they are read. [The details](https://ant-scribble.pages.dev/privacy).
 
+Without internet you can still read your notes, folders and calendar. New pages wait in line until the connection is back.
+
 Ant Scribble is a study tool. It does not diagnose or treat ADHD, and it can be wrong: that is why it shows its steps.
 
 ## Run it

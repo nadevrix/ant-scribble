@@ -1,0 +1,11 @@
+{
+  "name": "Ant Scribble",
+  "short_name": "Ant Scribble",
+  "id": "/app/",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#f7f9fd",
+  "theme_color": "#f7f9fd",
+  "icons": [{ "src": "/app/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}

@@ -34,7 +34,7 @@ Nothing about a student is stored: the database has counters, cached formulas an
 | `src/ui/`   | Pencil-drawn pieces: boxes (roughjs), ants, paper, forms                                                      |
 | `src/app/`  | Screens. The file name is the address                                                                         |
 
-Files ending in `.web.ts` replace their neighbor in the browser.
+Files ending in `.web.ts` replace their neighbor in the browser. After building, `scripts/offline.mjs` writes the service worker that lets the browser version open without internet.
 
 ### How a page travels
 
