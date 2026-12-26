@@ -28,7 +28,7 @@ jobs:
           PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/key.p12"
-          ./gradlew assembleRelease --no-daemon \
+          ./gradlew assembleRelease bundleRelease --no-daemon \
             -PreactNativeArchitectures=armeabi-v7a,arm64-v8a \
             -Pandroid.enableMinifyInReleaseBuilds=true \
             -Pandroid.enableShrinkResourcesInReleaseBuilds=true \
@@ -37,8 +37,12 @@ jobs:
             -Pandroid.injected.signing.key.alias=antscribble \
             -Pandroid.injected.signing.key.password="$PASSWORD"
           mv app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/AntScribble.apk"
+          mv app/build/outputs/bundle/release/app-release.aab "$GITHUB_WORKSPACE/AntScribble.aab"
       - uses: actions/upload-artifact@v7
         with: { name: android, path: AntScribble.apk, if-no-files-found: error }
+      # Google Play takes a bundle instead of the APK. It is uploaded there by hand, so it stays out of the release.
+      - uses: actions/upload-artifact@v7
+        with: { name: play-bundle, path: AntScribble.aab, if-no-files-found: error }
 
   desktop:
     strategy:
@@ -75,6 +79,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with: { path: files, merge-multiple: true }
+      - run: rm -f files/*.aab
       - run: gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --title "Ant Scribble $GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
