@@ -81,11 +81,19 @@
   "es": {
     "title": "Integración por partes",
     "original": "# Integracion por partes\n\nexamen: viernes 8 de enero, 10:00\n\nformula: $$\\int u\\,dv = uv - \\int v\\,du$$\n\nsirve cuando una parte se ase mas simple al deribar, como la x\n\n[[ex:1]]",
-    "body": "# Integración por partes\n\nexamen: viernes 8 de enero, 10:00\n\nformula: $$\\int u\\,dv = uv - \\int v\\,du$$\n\nsirve cuando una parte se hace más simple al derivar, como la x\n\n[[ex:1]]",
+    "body": "# Integración por partes\n\nExamen: viernes 8 de enero, 10:00\n\nFórmula: $$\\int u\\,dv = uv - \\int v\\,du$$\n\nSirve cuando una parte se hace más simple al derivar, como la x\n\n[[ex:1]]",
     "changes": [
       {
         "before": "Integracion",
         "after": "Integración"
+      },
+      {
+        "before": "examen",
+        "after": "Examen"
+      },
+      {
+        "before": "formula",
+        "after": "Fórmula"
       },
       {
         "before": "ase",
@@ -94,10 +102,6 @@
       {
         "before": "deribar",
         "after": "derivar"
-      },
-      {
-        "before": "mas",
-        "after": "más"
       }
     ],
     "subject": "Matemáticas",

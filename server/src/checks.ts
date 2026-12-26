@@ -64,6 +64,29 @@ export function safePolish(hidden: string, polished: string, kept: string[]): st
   return back?.trim() ? back : null
 }
 
+/**
+ * The words it says it fixed have to be fixed. It sometimes lists one and forgets to change it in the text, so code
+ * does it. What still isn't in the text, or is a whole sentence, is not shown as a fix.
+ */
+export function keepPromises(
+  text: string,
+  changes: { before: string; after: string }[],
+): { text: string; changes: { before: string; after: string }[] } {
+  const word = /^[\p{L}'’-]+$/u
+  const bare = (s: string) => s.trim().replace(/[.,:;]+$/, '')
+  const has = (all: string, one: string) => all.split(/[^\p{L}'’-]+/u).includes(one)
+  const real = []
+  for (const change of changes) {
+    const before = bare(change.before)
+    const after = bare(change.after)
+    if (before === after || !word.test(before) || !after || after.length > 40) continue
+    if (word.test(after) && has(text, before) && !has(text, after))
+      text = text.replace(new RegExp(`(?<![\\p{L}'’-])${before}(?![\\p{L}'’-])`, 'gu'), after)
+    if (text.includes(after)) real.push({ before, after })
+  }
+  return { text, changes: real }
+}
+
 export type Verdict = 'right' | 'wrong' | 'incomplete' | 'unclear'
 
 /** The agent gives an opinion about the notebook; the numbers have the last word. */

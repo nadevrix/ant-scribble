@@ -69,3 +69,19 @@ test('a section of Wikipedia keeps its formulas whole', () => {
     "The '''area'''<ref>a</ref> is <math display=\"block\">A = \\frac{1}{2}{{b}h}</math>{{citation needed}} of a [[triangle (shape)|triangle]]."
   assert.equal(readable(wikitext), 'The area is $A = \\frac{1}{2}{{b}h}$ of a triangle.')
 })
+
+test('a fix it promised is in the text', () => {
+  const said = [
+    { before: 'formula:', after: 'fórmula:' },
+    { before: 'mas', after: 'más' },
+    { before: 'una frase entera', after: 'otra frase entera' },
+    { before: 'perdida', after: 'pérdida' },
+  ]
+  assert.deepEqual(checks.keepPromises('La formula: es más corta, formulas no', said), {
+    text: 'La fórmula: es más corta, formulas no',
+    changes: [
+      { before: 'formula', after: 'fórmula' },
+      { before: 'mas', after: 'más' },
+    ],
+  })
+})

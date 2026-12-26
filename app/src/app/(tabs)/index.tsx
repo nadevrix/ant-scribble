@@ -38,6 +38,13 @@ export default function Now() {
       </Header>
       <Scroll>
         {!all.length && !events.length && <Empty />}
+        {event && mistake && (
+          <InkLink
+            label={`${t('seeMistake')}: ${plain(mistake.title)}`}
+            tone={color.red}
+            onPress={() => router.push(`/note/${mistake.id}`)}
+          />
+        )}
         {event ? (
           <Task key={event.id} event={event} />
         ) : mistake ? (
@@ -46,13 +53,6 @@ export default function Now() {
           oldest && <NoteCard note={oldest} title={t('reread')} film="mascot-idle" />
         )}
         {question && <Question event={question} />}
-        {event && mistake && (
-          <InkLink
-            label={`${t('seeMistake')}: ${plain(mistake.title)}`}
-            tone={color.red}
-            onPress={() => router.push(`/note/${mistake.id}`)}
-          />
-        )}
         <Working notes={all} pause={pause} />
       </Scroll>
       {all.length > 0 && (

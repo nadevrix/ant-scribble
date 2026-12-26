@@ -150,7 +150,9 @@ test('formulas, lists and marks', () => {
 
 test('formulas without dollar signs, and formulas where only text fits', () => {
   assert.match(maybeMath('= x e^x - e^x'), /class="katex"/)
-  assert.equal(maybeMath('= [x e^x + e^x] from 0 to 1'), '= [x e<sup>x</sup> + e<sup>x</sup>] from 0 to 1')
+  assert.equal(maybeMath('= [x e^x + e^x] from 0 to 1'), maybeMath('= [x e^x + e^x]_{0}^{1}'))
+  assert.equal(maybeMath('= [x e^x + e^x] de 0 a 1'), maybeMath('= [x e^x + e^x]_{0}^{1}'))
+  assert.equal(maybeMath('v^2 de la caja'), 'v<sup>2</sup> de la caja')
   assert.equal(
     maybeMath('<b>Photosynthesis</b> makes sugar'),
     '&lt;b&gt;Photosynthesis&lt;/b&gt; makes sugar',

@@ -1,6 +1,7 @@
 // The way to the server. Answers can take a minute because Python takes its time.
 import { Platform } from 'react-native'
 import type { Comparison, Kind, Solution } from '../core/types.ts'
+import { language } from '../words'
 import { get } from './store'
 
 export const PUBLIC = 'https://ant-scribble.pages.dev'
@@ -26,13 +27,13 @@ export class ServerError extends Error {
 export async function call<T>(route: string, body: object, seconds = 100): Promise<T> {
   const stop = new AbortController()
   const timer = setTimeout(() => stop.abort(), seconds * 1000)
-  const { device, settings } = get()
+  const { device } = get()
   let answer: { ok: boolean; error?: Trouble } & T
   try {
     const reply = await fetch(`${SERVER}/api/${route}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-device': device },
-      body: JSON.stringify({ lang: settings.lang || 'en', ...body }),
+      body: JSON.stringify({ lang: language(), ...body }),
       signal: stop.signal,
     })
     answer = await reply.json()

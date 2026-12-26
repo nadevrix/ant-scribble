@@ -20,11 +20,12 @@ export function math(tex: string, display = false): string {
 }
 
 /** Letters that go together in a formula without being a word */
-const NOT_WORDS = /^(d[a-z]|uv|xy|ab|sin|cos|tan|sen|log|ln|exp|lim|max|min|mod|gcd|mcd)$/i
+const NOT_WORDS = /^(d[a-df-z]|uv|xy|ab|sin|cos|tan|sen|log|ln|exp|lim|max|min|mod|gcd|mcd)$/i
 
 /** What people type when there is no key for the sign */
 const typed = (text: string) =>
   text
+    .replace(/\]\s*(?:de|from)\s+(-?[\w.]+)\s+(?:a|to)\s+(-?[\w.]+)/gi, ']_{$1}^{$2}')
     .replace(/=>/g, '\\Rightarrow ')
     .replace(/<?->/g, '\\to ')
     .replace(/<=/g, '\\le ')
@@ -35,7 +36,7 @@ const typed = (text: string) =>
 export function maybeMath(text: string, display = false): string {
   if (!text.trim()) return ''
   if (text.includes('$')) return inline(text)
-  const bare = text.replace(/\\(?:text|mathrm|operatorname)\{[^}]*\}|\\[a-z]+/gi, '')
+  const bare = typed(text).replace(/\\(?:text|mathrm|operatorname)\{[^}]*\}|\\[a-z]+/gi, '')
   const words = (bare.match(/\p{L}{2,}/gu) ?? []).filter((word) => !NOT_WORDS.test(word))
   const looks = /[\\^_=<>+*/]|\d/.test(text)
   return looks && !words.length ? math(typed(text), display) : inline(text)

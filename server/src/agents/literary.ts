@@ -1,9 +1,9 @@
 // The Literary one. Fixes spelling and tangled sentences. Formulas are hidden from it, and code rejects the
 // result if a number changed or a formula went missing.
-import { hideFormulas, safePolish } from '../checks.ts'
+import { hideFormulas, keepPromises, safePolish } from '../checks.ts'
 import { askJson, type Claude, list, object, str } from '../claude.ts'
 
-const POLISH = `You fix the spelling, accents and punctuation of a student's notes, and untangle sentences that cannot be understood.
+const POLISH = `You fix the spelling, accents, capitals and punctuation of a student's notes, and untangle sentences that cannot be understood.
 
 - Keep the student's own words, abbreviations everyone uses, order, headings and Markdown. You are cleaning, not rewriting.
 - Do not add facts, even if something is missing. Do not correct the content.
@@ -32,8 +32,9 @@ export async function polish(claude: Claude, input: { text: string }) {
     maxTokens: 9000,
     timeoutMs: 80_000,
   })
-  const text = safePolish(hidden.text, answer.data.text, hidden.kept)
+  const fixed = keepPromises(answer.data.text, answer.data.changes)
+  const text = safePolish(hidden.text, fixed.text, hidden.kept)
   return text === null
     ? { text: input.text, changes: [], rejected: true }
-    : { text, changes: answer.data.changes.slice(0, 6), rejected: false }
+    : { text, changes: fixed.changes.slice(0, 6), rejected: false }
 }
