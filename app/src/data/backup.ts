@@ -4,7 +4,7 @@ import { eventsFrom, foldersFrom, isRaw, noteFrom, subjectsFrom } from '../core/
 import type { Note } from '../core/types.ts'
 import * as disk from './disk'
 import { openFile, saveFile } from './files'
-import { EMPTY, get, newDevice, set } from './store'
+import { EMPTY, get, set } from './store'
 
 export async function exportAll(): Promise<void> {
   const { notes, folders, events, subjects, messages, settings, counter } = get()
@@ -67,10 +67,12 @@ export async function importAll(): Promise<number | null> {
 }
 
 export async function eraseAll(): Promise<void> {
-  const { settings } = get()
+  const { settings, device, counter } = get()
   set({
     ...EMPTY,
-    device: newDevice(),
+    // The pass is tied to this number, and a job still running must not land on a new note with an old id.
+    device,
+    counter,
     settings: { ...EMPTY.settings, lang: settings.lang, still: settings.still },
   })
   // Photos that were still waiting in line

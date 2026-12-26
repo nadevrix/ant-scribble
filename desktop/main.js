@@ -43,6 +43,28 @@ function open() {
   window.webContents.on('will-navigate', (event, url) => {
     if (!url.startsWith(HOME)) event.preventDefault()
   })
+  // Right click: what every program on a computer offers where there is text.
+  window.webContents.on('context-menu', (_, at) => {
+    const items = at.isEditable
+      ? [{ role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { type: 'separator' }, { role: 'selectAll' }]
+      : at.selectionText.trim()
+        ? [{ role: 'copy' }]
+        : []
+    if (items.length) Menu.buildFromTemplate(items).popup({ window })
+  })
+  // There is no menu bar, so the usual keys are answered here: bigger and smaller letters, and full screen.
+  window.webContents.on('before-input-event', (event, key) => {
+    if (key.type !== 'keyDown') return
+    const zoom = window.webContents.getZoomLevel()
+    const control = key.control || key.meta
+    if (control && (key.key === '+' || key.key === '='))
+      window.webContents.setZoomLevel(Math.min(zoom + 0.5, 3))
+    else if (control && key.key === '-') window.webContents.setZoomLevel(Math.max(zoom - 0.5, -2))
+    else if (control && key.key === '0') window.webContents.setZoomLevel(0)
+    else if (key.key === 'F11') window.setFullScreen(!window.isFullScreen())
+    else return
+    event.preventDefault()
+  })
   window.loadURL(HOME)
 }
 

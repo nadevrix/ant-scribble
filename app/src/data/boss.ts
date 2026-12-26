@@ -6,6 +6,7 @@ import { packPage, unpackPage } from '../core/markdown.ts'
 import type { Event, Exercise, Note, Stage } from '../core/types.ts'
 import { t } from '../words'
 import * as disk from './disk'
+import { refreshPlan } from './pass'
 import {
   call,
   type PageReply,
@@ -14,7 +15,7 @@ import {
   ServerError,
   type SolveReply,
 } from './server'
-import { addFolder, changeNote, get, newId, say, set, useStore } from './store'
+import { addFolder, changeNote, get, newId, type Pause, saved, say, set, useStore } from './store'
 
 const AT_ONCE = 2
 const TRIES = 2
@@ -74,9 +75,12 @@ function changeExercise(id: string, index: number, change: Partial<Exercise>) {
   changeNote(id, (n) => ({ exercises: n.exercises.map((e, i) => (i === index ? { ...e, ...change } : e)) }))
 }
 
-function* jobs(): Generator<Job> {
+/** Without pages left for today, new pages wait, but the ones already read are still filed, fixed and solved. */
+function* jobs(noReading: boolean): Generator<Job> {
   const notes = Object.values(get().notes).sort((a, b) => a.created - b.created)
-  for (const note of notes) if (note.stages.read === 'wait') yield stageJob(note, 'read', () => read(note.id))
+  for (const note of notes) {
+    if (!noReading && note.stages.read === 'wait') yield stageJob(note, 'read', () => read(note.id))
+  }
   for (const note of notes) {
     if (note.stages.read !== 'done') continue
     if (note.stages.file === 'wait') yield stageJob(note, 'file', () => file(note.id))
@@ -103,8 +107,9 @@ export function startBoss() {
 function wake() {
   clearTimeout(timer)
   timer = setTimeout(() => {
-    if (get().pause) return
-    for (const job of jobs()) {
+    const { pause } = get()
+    if (pause && pause !== 'pages') return
+    for (const job of jobs(pause === 'pages')) {
       if (working >= AT_ONCE) return
       start(job)
     }
@@ -120,7 +125,8 @@ async function start(job: Job) {
   } catch (error) {
     const code = error instanceof ServerError ? error.code : 'failed'
     if (!(error instanceof ServerError)) console.warn(job.id, error)
-    if (code === 'offline' || code === 'limit') {
+    // A crowded server is tried again after a rest, not thirty milliseconds later.
+    if (code === 'offline' || code === 'limit' || code === 'pages' || code === 'busy') {
       job.mark('wait')
       rest(code)
     } else {
@@ -136,10 +142,12 @@ async function start(job: Job) {
 }
 
 /** Without internet it tries again every little while; out of calls, it waits for the student or for tomorrow. */
-function rest(reason: 'offline' | 'limit') {
+function rest(reason: Exclude<Pause, ''>) {
   if (get().pause) return
   set({ pause: reason })
-  setTimeout(() => set({ pause: '' }), reason === 'offline' ? 20_000 : 30 * 60_000)
+  if (reason === 'pages') refreshPlan()
+  const long = reason === 'limit' || reason === 'pages'
+  setTimeout(() => get().pause === reason && set({ pause: '' }), long ? 30 * 60_000 : 20_000)
 }
 
 export const resume = () => set({ pause: '' })
@@ -162,8 +170,11 @@ async function read(id: string) {
   if (note.hasPhoto && !photo) throw new ServerError('bad_request')
   const { page } = await call<PageReply>('read', {
     ...(photo ? { image: photo, mime: 'image/jpeg' } : { text: note.typed }),
-    today: dayOf(new Date()),
+    // "Friday" means the Friday after the page was added, even if it is read days later.
+    today: dayOf(new Date(note.created)),
   })
+  // Deleted while it was being read: nothing of it goes to the calendar.
+  if (!get().notes[id]) return
   if (!page.usable) {
     changeNote(id, (n) => ({
       title: t('unreadable'),
@@ -189,8 +200,14 @@ async function read(id: string) {
     }
   })
   // Something already on the calendar is not added twice when two pages mention it.
+  // Two exams of different subjects on the same day are two exams.
+  const alike = (a: string, b: string) =>
+    !a.trim() || !b.trim() || a.trim().toLowerCase() === b.trim().toLowerCase()
   const fresh = seen.filter(
-    (e) => !get().events.some((o) => o.date && o.date === e.date && o.kind === e.kind),
+    (e) =>
+      !get().events.some(
+        (o) => o.date && o.date === e.date && o.kind === e.kind && alike(o.subject, e.subject),
+      ),
   )
   set((s) => ({ events: [...s.events, ...fresh] }))
   changeNote(id, (n) => ({
@@ -203,6 +220,8 @@ async function read(id: string) {
     problem: '',
     stages: { ...n.stages, read: 'done' },
   }))
+  // The photo goes only after the text that replaces it is on disk.
+  await saved()
   await disk.remove(`photo:${id}`)
   const dated = fresh.filter((e) => e.date).length
   if (dated) say(t(dated === 1 ? 'eventFound' : 'eventsFound', { n: dated }))

@@ -14,6 +14,26 @@ async function shrink(photo: { uri: string; width: number; height: number }): Pr
   return saved.base64 ?? ''
 }
 
+/** In the browser and on a computer: pictures that were dropped on the window or pasted. */
+export async function photosFromFiles(files: Blob[]): Promise<string[]> {
+  const photos: string[] = []
+  for (const file of files) {
+    const uri = URL.createObjectURL(file)
+    try {
+      const size = await new Promise<{ width: number; height: number }>((ok, bad) => {
+        const picture = document.createElement('img')
+        picture.onload = () => ok({ width: picture.naturalWidth, height: picture.naturalHeight })
+        picture.onerror = () => bad(new Error('not a picture'))
+        picture.src = uri
+      })
+      photos.push(await shrink({ uri, ...size }))
+    } finally {
+      URL.revokeObjectURL(uri)
+    }
+  }
+  return photos.filter(Boolean)
+}
+
 /** Photos ready to send. Null means the student did not allow the camera. */
 export async function takePhotos(from: 'camera' | 'library'): Promise<string[] | null> {
   if (from === 'camera') {

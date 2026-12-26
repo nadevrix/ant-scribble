@@ -9,10 +9,13 @@ import { Sheet } from './screen'
 export function ReportSheet({
   agent,
   answer,
+  about,
   onClose,
 }: {
   agent: string
   answer: string
+  /** Which part of the page, shown to the student */
+  about?: string
   onClose: () => void
 }) {
   const t = useWords()
@@ -21,7 +24,8 @@ export function ReportSheet({
   const send = async () => {
     setBusy(true)
     try {
-      await call('report', { agent, reason, answer })
+      // The server takes 4000 letters at most: a longer answer is cut, never refused.
+      await call('report', { agent, reason, answer: answer.slice(0, 4000) })
       say(t('reported'))
       onClose()
     } catch {
@@ -31,6 +35,7 @@ export function ReportSheet({
   }
   return (
     <Sheet open title={t('report')} onClose={onClose}>
+      {!!about && <Say voice="strong">{about}</Say>}
       <Field label={t('reportWhy')} value={reason} onChangeText={setReason} multiline autoFocus />
       <Say voice="small">{t('reportNote')}</Say>
       <PencilButton label={t('sendReport')} onPress={send} disabled={busy || !reason.trim()} />

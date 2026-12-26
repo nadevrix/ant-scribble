@@ -4,7 +4,7 @@ import { dateOf, daysUntil } from '../core/dates.ts'
 import { plain } from '../core/plain.ts'
 import type { Event, Note } from '../core/types.ts'
 import { language, t } from '../words'
-import { Say } from './basics'
+import { Icon, Say } from './basics'
 import { Sketch } from './Sketch'
 import { color } from './theme'
 
@@ -31,11 +31,14 @@ export function whenOf(event: Event): string {
 export function NoteRow({
   note,
   chosen,
+  picking,
   onPress,
   onHold,
 }: {
   note: Note
   chosen?: boolean
+  /** Shows a box to tick, like the file manager of a phone */
+  picking?: boolean
   onPress?: () => void
   onHold?: () => void
 }) {
@@ -50,25 +53,55 @@ export function NoteRow({
     >
       {({ pressed }) => (
         <Sketch
-          fill={chosen ? color.yellow : pressed ? color.pale : color.sheet}
-          fillStyle={chosen ? 'crayon' : 'solid'}
+          // A flat color when chosen: crayon strokes behind the text made it hard to read.
+          fill={chosen || pressed ? color.pale : color.sheet}
           width={chosen ? 2.6 : 1.6}
           seed={Number(note.id.slice(1)) || 1}
-          inner={{ paddingHorizontal: 18, paddingVertical: 13, gap: 2 }}
+          inner={{
+            paddingHorizontal: 16,
+            paddingVertical: 13,
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 14,
+          }}
         >
-          <Say voice="strong" numberOfLines={2}>
-            {plain(note.title) || t('newPage')}
-          </Say>
-          {!!note.line && (
-            <Say voice="small" numberOfLines={2}>
-              {plain(note.line)}
-            </Say>
+          {picking ? (
+            <View
+              style={{
+                width: 26,
+                height: 26,
+                borderRadius: 8,
+                borderWidth: 2,
+                borderColor: color.ink,
+                backgroundColor: chosen ? color.ink : color.sheet,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {chosen && (
+                <Say voice="strong" tone={color.sheet} style={{ fontSize: 16, lineHeight: 20 }}>
+                  ✓
+                </Say>
+              )}
+            </View>
+          ) : (
+            <Icon name="paper" size={24} tone={color.soft} />
           )}
-          {wrong > 0 && (
-            <Say voice="hand" tone={color.red} style={{ fontSize: 19 }}>
-              {t('mistakes')}
+          <View style={{ flex: 1, gap: 2 }}>
+            <Say voice="strong" numberOfLines={2}>
+              {plain(note.title) || t('newPage')}
             </Say>
-          )}
+            {!!note.line && (
+              <Say voice="small" numberOfLines={2}>
+                {plain(note.line)}
+              </Say>
+            )}
+            {wrong > 0 && (
+              <Say voice="hand" tone={color.red} style={{ fontSize: 19 }}>
+                {wrong === 1 ? t('mistakes') : t('mistakesCount', { n: wrong })}
+              </Say>
+            )}
+          </View>
         </Sketch>
       )}
     </Pressable>

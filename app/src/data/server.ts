@@ -14,7 +14,16 @@ export const SERVER =
     : PUBLIC)
 
 export type Trouble =
-  'offline' | 'limit' | 'busy' | 'timeout' | 'refused' | 'too_long' | 'failed' | 'bad_request'
+  | 'offline'
+  | 'limit'
+  | 'pages'
+  | 'busy'
+  | 'timeout'
+  | 'refused'
+  | 'too_long'
+  | 'failed'
+  | 'bad_request'
+  | 'bad_code'
 
 export class ServerError extends Error {
   code: Trouble

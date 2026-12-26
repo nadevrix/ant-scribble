@@ -2,6 +2,7 @@ import { router } from 'expo-router'
 import { type ReactNode, useEffect, useRef } from 'react'
 import {
   Animated,
+  ImageBackground,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -14,21 +15,36 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useStore } from '../data/store'
 import { t } from '../words'
-import { InkLink, Say } from './basics'
+import { Icon, InkLink, Say } from './basics'
 import { Sketch } from './Sketch'
-import { COLUMN, color } from './theme'
+import { COLUMN, color, font, useWide } from './theme'
+
+// The same two drawings as the website: the ruled sheet of the cover and the pencilled earth of the anthill.
+const RULED = require('../../assets/rule.png')
+const EARTH = require('../../assets/soil.webp')
+/** Without a size the browser draws the picture once, at its own size, instead of covering the whole area. */
+const WHOLE = { width: '100%', height: '100%' } as const
 
 /** The top of every screen: a strip of notebook with the red margin. */
-export function Header({ title, back, children }: { title: string; back?: boolean; children?: ReactNode }) {
+export function Header({
+  title,
+  back,
+  backLabel,
+  children,
+}: {
+  title: string
+  back?: boolean
+  /** Where going back leads, when it is worth saying */
+  backLabel?: string
+  children?: ReactNode
+}) {
   return (
     <View style={{ borderBottomWidth: 2, borderColor: color.rule }}>
       <View
         style={{
           width: '100%',
-          maxWidth: COLUMN + 40,
-          alignSelf: 'center',
           minHeight: 62,
-          paddingLeft: 20,
+          paddingLeft: MARGIN,
           paddingRight: 8,
           flexDirection: 'row',
           alignItems: 'center',
@@ -42,16 +58,44 @@ export function Header({ title, back, children }: { title: string; back?: boolea
               accessibilityRole="button"
               hitSlop={10}
               onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-              style={{ alignSelf: 'flex-start', minHeight: 26, justifyContent: 'center' }}
+              style={{
+                alignSelf: 'flex-start',
+                minHeight: 28,
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: 4,
+              }}
             >
-              <Say voice="small" tone={color.blue} style={{ textDecorationLine: 'underline' }}>
-                {t('back')}
+              <Icon name="back" size={15} tone={color.blue} />
+              <Say voice="small" tone={color.blue} style={{ fontFamily: font.bold }}>
+                {backLabel ?? t('back')}
               </Say>
             </Pressable>
           )}
-          <Say voice={back ? 'heading' : 'title'} numberOfLines={2}>
-            {title}
-          </Say>
+          {back ? (
+            <Say voice="heading" numberOfLines={2}>
+              {title}
+            </Say>
+          ) : (
+            // A stroke of highlighter under the name of the place, as on a notebook cover.
+            <View style={{ alignSelf: 'flex-start' }}>
+              <View
+                style={{
+                  position: 'absolute',
+                  left: -6,
+                  right: -10,
+                  bottom: 3,
+                  height: 13,
+                  borderRadius: 7,
+                  backgroundColor: color.pale,
+                  transform: [{ rotate: '-1.2deg' }],
+                }}
+              />
+              <Say voice="title" numberOfLines={1}>
+                {title}
+              </Say>
+            </View>
+          )}
         </View>
         {children}
       </View>
@@ -59,29 +103,71 @@ export function Header({ title, back, children }: { title: string; back?: boolea
   )
 }
 
+/** How far from the edge the red margin of the notebook runs. Titles and boxes line up to its right. */
+const MARGIN = 11
+
 export function Screen({ children, bottom }: { children: ReactNode; bottom?: boolean }) {
+  const wide = useWide()
+  const page = (
+    <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1 }}>
+      {children}
+    </KeyboardAvoidingView>
+  )
   return (
     <SafeAreaView
       edges={bottom ? ['top', 'bottom', 'left', 'right'] : ['top', 'left', 'right']}
       style={{ flex: 1, backgroundColor: color.paper }}
     >
-      <KeyboardAvoidingView behavior={Platform.OS === 'web' ? undefined : 'padding'} style={{ flex: 1 }}>
-        {children}
-      </KeyboardAvoidingView>
+      {wide ? (
+        // On a computer the page lies on the earth of the anthill, as on the website, instead of floating in white.
+        <ImageBackground source={EARTH} resizeMode="repeat" style={{ flex: 1 }} imageStyle={WHOLE}>
+          <View
+            style={{
+              flex: 1,
+              width: '100%',
+              maxWidth: COLUMN + 5,
+              alignSelf: 'center',
+              backgroundColor: color.paper,
+              borderLeftWidth: 2.5,
+              borderRightWidth: 2.5,
+              borderColor: color.ink,
+            }}
+          >
+            {page}
+          </View>
+        </ImageBackground>
+      ) : (
+        page
+      )}
     </SafeAreaView>
   )
 }
 
 export function Scroll({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <ScrollView
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[
-        { padding: 20, paddingBottom: 40, gap: 18, width: '100%', maxWidth: COLUMN, alignSelf: 'center' },
-        style,
-      ]}
-    >
-      {children}
+    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
+      {/* A sheet of a notebook: ruled lines and the red margin. They scroll with what is written on them. */}
+      <ImageBackground source={RULED} resizeMode="repeat" style={{ flexGrow: 1 }} imageStyle={WHOLE}>
+        <View
+          style={{
+            position: 'absolute',
+            left: MARGIN,
+            top: 0,
+            bottom: 0,
+            width: 2,
+            backgroundColor: color.margin,
+            pointerEvents: 'none',
+          }}
+        />
+        <View
+          style={[
+            { padding: 20, paddingBottom: 40, gap: 18, width: '100%', maxWidth: COLUMN, alignSelf: 'center' },
+            style,
+          ]}
+        >
+          {children}
+        </View>
+      </ImageBackground>
     </ScrollView>
   )
 }

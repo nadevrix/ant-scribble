@@ -20,7 +20,8 @@ import { color, font } from './theme'
 type Voice = 'title' | 'heading' | 'text' | 'strong' | 'small' | 'hand'
 const VOICES = {
   title: { fontFamily: font.sketch, fontSize: 32, lineHeight: 36 },
-  heading: { fontFamily: font.sketch, fontSize: 23, lineHeight: 28 },
+  // The sketched letters are for the big names only: at this size they turn gray and hard to read.
+  heading: { fontFamily: font.bold, fontSize: 20, lineHeight: 26 },
   text: { fontFamily: font.text, fontSize: 17, lineHeight: 25 },
   strong: { fontFamily: font.bold, fontSize: 17, lineHeight: 24 },
   small: { fontFamily: font.text, fontSize: 15, lineHeight: 21 },

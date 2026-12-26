@@ -22,7 +22,8 @@ export default function NoteScreen() {
   const lang = useStore((s) => s.settings.lang)
   const [original, setOriginal] = useState(false)
   const [moving, setMoving] = useState(false)
-  const [reporting, setReporting] = useState(false)
+  /** '' is the whole page, a number is one exercise. */
+  const [reporting, setReporting] = useState<string | null>(null)
   const [draft, setDraft] = useState<{ title: string; body: string } | null>(null)
 
   useEffect(() => {
@@ -74,7 +75,7 @@ export default function NoteScreen() {
     if (name === 'ask') askTeacher(t('askExercise', { n: arg }))
     if (name === 'share') router.push({ pathname: '/share/[id]', params: { id, n: arg } })
     if (name === 'original') setOriginal((x) => !x)
-    if (name === 'report') setReporting(true)
+    if (name === 'report') setReporting(arg)
   }
   const { read } = note.stages
   const place = [note.subject, note.topic].filter(Boolean).join(' › ')
@@ -150,11 +151,16 @@ export default function NoteScreen() {
         </Scroll>
       )}
       {moving && <MoveSheet ids={[id]} onClose={() => setMoving(false)} />}
-      {reporting && (
+      {reporting !== null && (
         <ReportSheet
-          agent="note"
-          answer={JSON.stringify({ body: note.body, exercises: note.exercises }).slice(0, 8000)}
-          onClose={() => setReporting(false)}
+          agent={reporting ? 'engineer' : 'note'}
+          about={reporting ? t('reportOf', { n: reporting }) : ''}
+          answer={JSON.stringify(
+            reporting
+              ? note.exercises[Number(reporting) - 1]
+              : { body: note.body, exercises: note.exercises },
+          )}
+          onClose={() => setReporting(null)}
         />
       )}
     </Screen>

@@ -192,3 +192,13 @@ test('a damaged copy loses pieces but never breaks the app', () => {
   assert.equal(subjectsFrom([{ name: 'A', max: 0 }])[0].max, 1)
   assert.deepEqual(noteFrom(note({}))!.id, 'n1')
 })
+
+test('a huge notebook still sends a map the server accepts', () => {
+  const many = Array.from({ length: 900 }, (_, i) =>
+    note({ id: `n${i}`, line: `A long line that says what note number ${i} is about, with details` }),
+  )
+  const map = mapOf(many)
+  assert.ok(map.length <= 40_000)
+  assert.ok(map.endsWith('search for them)'))
+  assert.ok(!map.split('\n').some((line) => line.includes('(n') && !line.includes('about')))
+})

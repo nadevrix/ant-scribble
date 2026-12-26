@@ -9,7 +9,7 @@ import type { Event, Note } from '../../core/types.ts'
 import { resume, tryAgain } from '../../data/boss'
 import { addExample } from '../../data/example'
 import { planSteps, smallestStep } from '../../data/plan'
-import { changeEvent, removeNotes, undoable, useStore } from '../../data/store'
+import { changeEvent, type Pause, removeNotes, undoable, useStore } from '../../data/store'
 import { Ant, type Film, Walkers } from '../../ui/Ant'
 import { AskReminders } from '../../ui/AskReminders'
 import { buzz, IconButton, InkLink, PencilButton, Row, Say } from '../../ui/basics'
@@ -26,6 +26,7 @@ export default function Now() {
   const notes = useStore((s) => s.notes)
   const events = useStore((s) => s.events)
   const pause = useStore((s) => s.pause)
+  const wide = useWide()
   const all = Object.values(notes)
   const read = all.filter((n) => n.stages.read === 'done')
   const question = unsure(events)[0]
@@ -35,7 +36,10 @@ export default function Now() {
   return (
     <Screen>
       <Header title={t('now')}>
-        <IconButton icon="settings" label={t('settings')} onPress={() => router.push('/settings')} />
+        {/* On a computer Settings is already in the column at the side. */}
+        {!wide && (
+          <IconButton icon="settings" label={t('settings')} onPress={() => router.push('/settings')} />
+        )}
       </Header>
       <Scroll>
         {!all.length && !events.length && <Empty />}
@@ -234,7 +238,7 @@ function Question({ event }: { event: Event }) {
   )
 }
 
-function Working({ notes, pause }: { notes: Note[]; pause: '' | 'offline' | 'limit' }) {
+function Working({ notes, pause }: { notes: Note[]; pause: Pause }) {
   const t = useWords()
   const failed = notes.filter((n) => n.stages.read === 'fail')
   const busy = notes
@@ -264,8 +268,12 @@ function Working({ notes, pause }: { notes: Note[]; pause: '' | 'offline' | 'lim
       {busy.length > 0 && <Say voice="heading">{t('antsWorking')}</Say>}
       {pause && busy.length > 0 && (
         <Row>
-          <Say style={{ flex: 1 }}>{t(pause)}</Say>
-          <InkLink label={t('tryAgain')} onPress={resume} />
+          <Say style={{ flex: 1 }}>{t(pause === 'pages' ? 'pagesUsed' : pause)}</Say>
+          {pause === 'pages' ? (
+            <InkLink label={t('yourPlan')} onPress={() => router.push('/settings')} />
+          ) : (
+            <InkLink label={t('tryAgain')} onPress={resume} />
+          )}
         </Row>
       )}
       {busy.slice(0, 5).map(({ note, film, text }) => (

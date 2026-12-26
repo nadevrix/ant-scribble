@@ -21,11 +21,24 @@ interface Bubble {
   undo?: () => void
 }
 
+/** Why the ants stopped: no internet, everybody's money for today ran out, or this device used its pages. */
+export type Pause = '' | 'offline' | 'limit' | 'pages' | 'busy'
+
+/** What the server says this device may use. Null until it answers, and while plans are off. */
+export interface Plan {
+  on: boolean
+  pages: number
+  used: number
+  until: string
+  buy: string
+  ad: { title: string; body: string; url: string } | null
+}
+
 interface State extends Notebook {
   ready: boolean
   bubble: Bubble | null
-  /** Why the ants stopped, if they did */
-  pause: '' | 'offline' | 'limit'
+  pause: Pause
+  plan: Plan | null
   /** A question that comes from a note. It lives here and not in the address, so a link cannot ask for anyone. */
   asking: { note: string; text: string } | null
 }
@@ -56,6 +69,7 @@ export const useStore = create<State>(() => ({
   ready: false,
   bubble: null,
   pause: '',
+  plan: null,
   asking: null,
 }))
 export const { getState: get, setState: set } = useStore
@@ -97,6 +111,9 @@ export async function load(): Promise<void> {
 }
 
 let line: Promise<unknown> = Promise.resolve()
+
+/** Resolves when everything changed so far is on disk. */
+export const saved = () => line
 
 function save(before: Notebook, now: Notebook) {
   const jobs: (() => Promise<void>)[] = []
@@ -143,9 +160,43 @@ export function say(text: string, undo?: () => void) {
 
 /** Does something and offers to take it back. States never change in place, so going back is putting the old one. */
 export function undoable(text: string, action: () => void) {
-  const { notes, folders, events, subjects } = get()
+  const before = get()
   action()
-  say(text, () => set({ notes, folders, events, subjects, bubble: null }))
+  const after = get()
+  // Only what the action touched goes back. The ants keep working meanwhile, and their work must not be undone.
+  say(text, () =>
+    set((now) => ({
+      notes: mended(before.notes, after.notes, now.notes),
+      events: Object.values(mended(byId(before.events), byId(after.events), byId(now.events))),
+      folders: after.folders === before.folders ? now.folders : before.folders,
+      subjects: after.subjects === before.subjects ? now.subjects : before.subjects,
+      bubble: null,
+    })),
+  )
+}
+
+const byId = <T extends { id: string }>(list: T[]) => Object.fromEntries(list.map((x) => [x.id, x]))
+
+/** A note that comes back in the middle of a job waits for its turn again: nobody is working on it anymore. */
+const rested = <T>(thing: T): T => {
+  const note = thing as unknown as Note
+  if (!note?.stages || !Array.isArray(note.exercises)) return thing
+  const calm = <S extends string>(state: S) => (state === 'run' ? ('wait' as S) : state)
+  return {
+    ...note,
+    stages: { read: calm(note.stages.read), polish: calm(note.stages.polish), file: calm(note.stages.file) },
+    exercises: note.exercises.map((e) => ({ ...e, state: calm(e.state) })),
+  } as unknown as T
+}
+
+function mended<T>(before: Record<string, T>, after: Record<string, T>, now: Record<string, T>) {
+  const out = { ...now }
+  for (const id of new Set([...Object.keys(before), ...Object.keys(after)])) {
+    if (before[id] === after[id]) continue
+    if (before[id] === undefined) delete out[id]
+    else out[id] = rested(before[id])
+  }
+  return out
 }
 
 export function moveNotes(ids: string[], subject: string, topic: string) {

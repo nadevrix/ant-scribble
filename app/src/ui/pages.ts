@@ -36,7 +36,7 @@ function verdict({ comparison: c }: Exercise): string {
   if (!c) return ''
   if (c.verdict === 'right') return `<p class="stamp good">${t('isRight')}</p>`
   if (c.verdict === 'wrong') {
-    const fix = c.fix ? `<p class="fix">${maybeMath(c.fix)}</p>` : ''
+    const fix = c.fix ? `<small>${t('rightLine')}</small><p class="fix">${maybeMath(c.fix)}</p>` : ''
     return `<div class="wrong"><p class="stamp bad">${t('isWrong')}</p><p>${maybeMath(c.why)}</p>${fix}</div>`
   }
   if (c.verdict === 'incomplete') return `<p class="aside">${t('isIncomplete')}</p>`
@@ -71,7 +71,8 @@ function exercise(note: Note, n: number): string {
   const wrong = e.comparison?.verdict === 'wrong'
   // The mistake comes before the solution, but the student sees their own work first.
   return `<section class="ex"><h3>${t('exercise', { n })}</h3><div>${toHtml(e.statement.replace(NUMBERED, ''))}</div>${notebook(e)}${busy}${verdict(e)}${solution(e)}
-    <p class="acts">${e.state === 'done' ? act('ask', String(n), t('askThis')) : ''}${wrong ? act('share', String(n), t('share')) : ''}</p></section>`
+    <p class="acts">${e.state === 'done' ? act('ask', String(n), t('askThis')) : ''}${wrong ? act('share', String(n), t('share')) : ''}</p>
+    ${e.state === 'done' ? `<p class="acts">${act('report', String(n), t('report'), 'flag')}</p>` : ''}</section>`
 }
 
 const key = (text: string) =>
@@ -94,7 +95,7 @@ export function notePage(note: Note, original: boolean): string {
         .join('')}</ul>${act('original', '', t(original ? 'seeFixed' : 'seeOriginal'))}</details>`
     : ''
   return `${toHtml(text, { exercise: (n) => exercise(note, n) })}${rest.map((n) => exercise(note, n)).join('')}${marks}${changes}
-    <p class="acts">${act('report', '', t('report'), 'quiet')}</p>`
+    <p class="acts">${act('report', '', t('reportNoteLink'), 'flag')}</p>`
 }
 
 export function chatPage(messages: Message[], notes: Record<string, Note>): string {
@@ -114,7 +115,7 @@ export function chatPage(messages: Message[], notes: Record<string, Note>): stri
       const cite = (id: string) =>
         notes[id] ? act('open', id, safe(notes[id].title || t('newPage')), 'cite') : ''
       return `<div class="she">${uses ? `<ul class="uses">${uses}</ul>` : ''}${toHtml(m.text, { note: cite })}
-        <p class="acts">${act('report', m.id, t('report'), 'quiet')}</p></div>`
+        <p class="acts">${act('report', m.id, t('report'), 'flag')}</p></div>`
     })
     .join('')
 }

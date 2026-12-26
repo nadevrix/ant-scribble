@@ -17,6 +17,8 @@ export const STYLE = `
 .paper button{font:700 16px/1.3 Paper,sans-serif;color:${color.blue};background:none;border:0;padding:12px 14px 12px 0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 .paper button:focus-visible,.paper summary:focus-visible{outline:3px solid ${color.blue};outline-offset:2px}
 .paper .quiet{color:${color.soft};font-weight:400}
+.paper .flag{color:${color.soft};font-weight:400;font-size:15px;padding:8px 14px 8px 0}
+.paper .flag::before{content:"";display:inline-block;width:9px;height:8px;margin-right:7px;border-left:2px solid ${color.soft};background:linear-gradient(${color.soft},${color.soft}) 0 0/9px 6px no-repeat;vertical-align:1px}
 .paper .cite{padding:2px 0;display:inline}
 .paper sup{line-height:0}
 .paper .acts{margin:4px 0 0}
@@ -34,7 +36,8 @@ export const STYLE = `
 .paper .stamp{font:400 23px/1.3 Hand,cursive;margin-bottom:4px}
 .paper .good::before{content:"";display:inline-block;width:20px;height:11px;border:solid #2f8f1d;border-width:0 0 4px 4px;transform:rotate(-48deg);margin:0 10px 6px 2px}
 .paper .bad{color:${color.red}}
-.paper .fix{font-size:1.05em}
+.paper .wrong small{margin:10px 0 0}
+.paper .fix{font-size:1.05em;display:table;padding:2px 12px;margin-left:-6px;background:${color.pale};border-radius:12px 20px 10px 22px}
 .paper .answer{margin:10px 0}
 .paper .answer p{margin-bottom:6px}
 .paper .answer>p:first-of-type{font-size:22px}

@@ -38,7 +38,17 @@ export function shelves(notes: Note[], folders: { subject: string; topic: string
     }))
 }
 
+/** The server takes 40,000 letters of map. A bigger notebook sends whole lines up to here. */
+const MOST = 36_000
+
 export function mapOf(notes: Note[], folders: { subject: string; topic: string }[] = []): string {
+  const whole = wholeMap(notes, folders)
+  if (whole.length <= MOST) return whole
+  const cut = whole.slice(0, MOST)
+  return `${cut.slice(0, cut.lastIndexOf('\n'))}\n(more notes not shown: search for them)`
+}
+
+function wholeMap(notes: Note[], folders: { subject: string; topic: string }[]): string {
   const filed = notes.filter((note) => note.subject)
   return shelves(filed, folders)
     .map(({ subject, topics }) => {

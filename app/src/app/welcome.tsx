@@ -72,7 +72,7 @@ export default function Welcome() {
                 alignItems: 'flex-start',
               }}
             >
-              <Ring on={state === 'found' && i === wrong} style={{ paddingHorizontal: 8, marginLeft: -8 }}>
+              <Ring on={state === 'found' && i === wrong} style={{ paddingHorizontal: 16, marginLeft: -16 }}>
                 <Handwritten line={line} size={size} />
               </Ring>
             </View>

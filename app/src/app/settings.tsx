@@ -7,6 +7,7 @@ import { allowReminders, remindersAllowed } from '../data/reminders'
 import { SERVER } from '../data/server'
 import { changeSettings, say, useStore } from '../data/store'
 import { Choice, Field, InkLink, PencilButton, Row, Say } from '../ui/basics'
+import { PlanPart } from '../ui/PlanPart'
 import { Header, Screen, Scroll, Sheet } from '../ui/screen'
 import { color } from '../ui/theme'
 import { language, useWords, type Word } from '../words'
@@ -32,6 +33,7 @@ export default function SettingsScreen() {
     <Screen bottom>
       <Header title={t('settings')} back />
       <Scroll style={{ gap: 30 }}>
+        <PlanPart />
         <Part title={t('language')}>
           <Row>
             <Choice
