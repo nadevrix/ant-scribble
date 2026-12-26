@@ -65,11 +65,11 @@ We wrote 64 exercises from calculus, algebra, physics, chemistry and statistics,
 |                              |          |
 | ---------------------------- | -------- |
 | Planted mistakes found       | 58 of 58 |
-| Exact line quoted            | 57 of 58 |
+| Exact line quoted            | 56 of 58 |
 | Correct answers accepted     | 68 of 70 |
 | Correct answers called wrong | 0 of 70  |
 
-In the two that are missing the app never said "wrong": it left one as unclear and read the other as unfinished. In the first version two correct answers were called wrong, which is why Python now has to prove it. 28 of the exercises were written after that change.
+In the two that are missing the app never said "wrong": it left both as unclear. In the first version two correct answers were called wrong, which is why Python now has to prove it. 28 of the exercises were written after that change.
 
 These are typed exercises, not photos, and we wrote them ourselves. The exercises, the script and every answer are in [`server/eval`](server/eval). An exercise takes about 8 seconds and costs about $0.002.
 
