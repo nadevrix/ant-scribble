@@ -35,7 +35,7 @@ How to write the body:
 
 Exercises: any problem with something to work out. Take each one out of the body and leave the mark [[ex:1]], [[ex:2]]... where it was. In "statement" write the complete problem with its data. In "work" copy the steps the student wrote, one per line. In "answer" copy only the final answer. If it was left unsolved, "work" and "answer" stay empty. A worked example in class notes is an exercise too. A definition or a formula alone is not.
 
-Events: exams, homework, projects or classes with a day. "written" is how the page says it. "date" is YYYY-MM-DD only if the page and today's date leave a single possible day; otherwise empty. "sure" is false when you had to interpret it.
+Events: exams, homework, projects or classes with a day. "written" is how the page says it. "title" is short, well spelled and starts with a capital. "date" is YYYY-MM-DD, the most likely day; empty if there is no way to tell. "sure" is true when the page gives the day and the month and nothing contradicts them: a missing year means the next time that day comes. "sure" is false for "Monday", "next week" or "tomorrow", because nobody knows when the page was written, and when the weekday does not match the date.
 
 If it is not study material or cannot be read at all, "usable" is false and "problem" says why in one short sentence, in the student's app language.
 
@@ -45,7 +45,7 @@ const PAGE = object({
   usable: flag('Whether there is study material that can be read'),
   problem: str('Why it is not usable, or empty'),
   language: str('Two-letter code of the language of the page'),
-  title: str('What this page is about, at most 7 words, in its own language'),
+  title: str('What this page is about, at most 7 words, in its own language, well spelled'),
   body: str('The page in Markdown with LaTeX'),
   exercises: list(
     object({
@@ -161,14 +161,15 @@ const PLAN = `You help a student with ADHD start. Starting is the hard part, not
 You get something with a deadline and the notes available. Return 3 to 5 steps that lead there.
 - The first step takes 2 minutes and needs no decision: open this note, copy this formula, read this one line.
 - The next ones take between 5 and 20 minutes each. One verb, one thing.
-- When a step uses a note, put its id in "note". Only ids from the list. Otherwise leave it empty.
+- When a step uses a note, put its id in "note" and nowhere else: the app opens it. The student has never seen an id, so in "text" say "the note". Only ids from the list. Otherwise leave it empty.
+- Short enough to read in one look. Never spell a formula out in words: say "the first formula".
 - Do not invent what the exam covers. If the notes do not say, use the notes that exist.
 - No pep talk, no guilt, no "just". Write in the language asked for.`
 
 const STEPS = object({
   steps: list(
     object({
-      text: str('What to do, at most 14 words'),
+      text: str('What to do, at most 12 words, without ids or formulas'),
       minutes: { type: 'integer', description: 'Minutes it takes' },
       note: str('Id of the note it uses, or empty'),
     }),

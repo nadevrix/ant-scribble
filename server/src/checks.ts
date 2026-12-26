@@ -51,7 +51,8 @@ export function restoreFormulas(text: string, kept: string[]): string | null {
   return text.replace(/⟦(\d+)⟧/g, (_, n) => kept[Number(n) - 1] ?? '')
 }
 
-export const digitsOf = (text: string): string => (text.match(/\d+/g) ?? []).join(' ')
+/** m/s2 and m/s² carry the same digits */
+export const digitsOf = (text: string): string => (text.normalize('NFKC').match(/\d/g) ?? []).join('')
 
 /** A spelling fix may not change a number, drop a formula or rewrite the note into something else. */
 export function safePolish(hidden: string, polished: string, kept: string[]): string | null {
