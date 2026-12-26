@@ -3,7 +3,7 @@
 import { dateOf, dayOf, isDay, readTime } from '../core/dates.ts'
 import { agendaOf, mapOf, noteForAgents, search } from '../core/map.ts'
 import type { Kind, Message } from '../core/types.ts'
-import { t } from '../words'
+import { language, t } from '../words'
 import { type Block, type ChatReply, call, type FormulaReply, ServerError, type SolveReply } from './server'
 import { get, moveNotes, newId, set, undoable } from './store'
 
@@ -53,8 +53,8 @@ const TOOLS: Record<string, Tool> = {
         ],
       })),
     )
-    const weekday = dateOf(date).toLocaleDateString('en', { weekday: 'long' })
-    return { answer: `Added for ${weekday} ${date} ${time}.`, label: title }
+    const day = dateOf(date).toLocaleDateString(language(), { weekday: 'long', day: 'numeric', month: 'long' })
+    return { answer: `Added for ${day} ${time}.`, label: title }
   },
   async move_note({ id, subject, topic }) {
     const note = get().notes[id]
@@ -78,11 +78,17 @@ export async function askTeacher(
   // The conversation has to start with the student, and two turns in a row of the same person become one.
   const turns: Turn[] = []
   const looking = note && get().notes[note] ? `[Looking at note ${note}]\n` : ''
+  // Earlier answers travel as plain text. Without this line she believes she made them up, and apologizes for it.
+  let used = ''
   for (const message of [...before, { ...mine, text: looking + text }]) {
     const role = message.role === 'user' ? 'user' : 'assistant'
+    const content = role === 'user' ? used + message.text : message.text
+    used = message.uses.length
+      ? `[For your last answer you used ${message.uses.map((u) => `${u.tool} ${u.label.replace(/[[\]\n]/g, ' ').slice(0, 80)}`.trim()).join(', ')}]\n`
+      : ''
     const last = turns.at(-1)
-    if (last?.role === role) last.content = `${last.content}\n${message.text}`
-    else if (last || role === 'user') turns.push({ role, content: message.text })
+    if (last?.role === role) last.content = `${last.content}\n${content}`
+    else if (last || role === 'user') turns.push({ role, content })
   }
 
   const now = new Date()
