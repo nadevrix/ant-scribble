@@ -1,3 +1,4 @@
+// The shape of everything the notebook keeps.
 export type Stage = 'read' | 'polish' | 'file'
 export type Work = 'wait' | 'run' | 'done' | 'fail'
 export type Verdict = 'right' | 'wrong' | 'incomplete' | 'unclear'

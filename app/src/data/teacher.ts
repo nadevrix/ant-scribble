@@ -1,5 +1,5 @@
-// The conversation with the teacher. She decides what to open; the notes never leave the phone unless she asks for
-// one of them.
+// The conversation with the teacher. She gets the map and decides what to open; a whole note leaves the device only
+// when she asks for it.
 import { dateOf, dayOf, isDay, readTime } from '../core/dates.ts'
 import { agendaOf, mapOf, noteForAgents, search } from '../core/map.ts'
 import type { Kind, Message } from '../core/types.ts'

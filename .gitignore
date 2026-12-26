@@ -11,6 +11,7 @@ INSTRUCCIONES.md
 notas/
 
 # Built files
+.expo/
 server/public/
 __pycache__/
 *.apk

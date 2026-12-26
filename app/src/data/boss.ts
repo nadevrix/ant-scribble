@@ -141,7 +141,10 @@ async function start(job: Job) {
   }
 }
 
-/** Without internet it tries again every little while; out of calls, it waits for the student or for tomorrow. */
+/**
+ * Without internet or with a crowded server it tries again in twenty seconds; out of calls or pages, in half an
+ * hour or when the student asks.
+ */
 function rest(reason: Exclude<Pause, ''>) {
   if (get().pause) return
   set({ pause: reason })

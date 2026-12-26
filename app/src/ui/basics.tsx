@@ -1,3 +1,4 @@
+// The small pieces every screen uses: text, buttons, fields, choices and icons.
 import * as Haptics from 'expo-haptics'
 import { type ReactNode, useState } from 'react'
 import {

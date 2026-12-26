@@ -1,4 +1,4 @@
-// Writes the two files that carry pictures inside the code: the icons, and the style of the paper with its fonts.
+// Writes the two files that carry pictures inside the code: the icons, and the fonts of the paper with the KaTeX styles.
 // Run it after changing the lists below:  node scripts/prepare.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'

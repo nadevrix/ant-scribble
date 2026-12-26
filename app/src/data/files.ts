@@ -1,3 +1,4 @@
+// Saving, opening and sharing files on the phone. The browser version is in files.web.ts.
 import * as DocumentPicker from 'expo-document-picker'
 import { File, Paths } from 'expo-file-system'
 import * as Sharing from 'expo-sharing'

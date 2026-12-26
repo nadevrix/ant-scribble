@@ -1,6 +1,6 @@
 <img src="web/public/cover.png" alt="Ant Scribble: messy notes in, clear lessons out. It even tells you when your notebook is wrong." />
 
-**[Try it in the browser](https://ant-scribble.pages.dev/app)** · [Website](https://ant-scribble.pages.dev) · [Android, Windows and Linux](https://github.com/nadevrix/ant-scribble/releases/latest)
+**[Try it in the browser](https://ant-scribble.pages.dev/app)** · [Watch the 2-minute video](https://www.youtube.com/watch?v=OYofsl1lfZI) · [Website](https://ant-scribble.pages.dev) · [Android, Windows and Linux](https://github.com/nadevrix/ant-scribble/releases/latest)
 
 Free, no account. Built by one student for ForgeHacks December 2026.
 
@@ -21,7 +21,7 @@ Take a photo of the page, however ugly. Then:
 
 <img src="docs/screens.webp" alt="Four screens: the ants find a mistake in the first page, the single thing to do now, a note with the wrong line circled in red, and the teacher explaining it." />
 
-It never loses a streak because there are none. Reminders stop when you say you did it, and everything can be undone.
+It never loses a streak because there are none. Reminders stop when you say you did it, and what you remove, move, rename or edit can be undone.
 
 ## How the ants work
 
@@ -69,13 +69,13 @@ We wrote 64 exercises from calculus, algebra, physics, chemistry and statistics,
 | Correct answers accepted     | 68 of 70 |
 | Correct answers called wrong | 0 of 70  |
 
-In the two that are missing, the app didn't decide. In the first version two correct answers were called wrong, which is why Python now has to prove it. 28 of the exercises were written after that change.
+In the two that are missing the app never said "wrong": it left one as unclear and read the other as unfinished. In the first version two correct answers were called wrong, which is why Python now has to prove it. 28 of the exercises were written after that change.
 
 These are typed exercises, not photos, and we wrote them ourselves. The exercises, the script and every answer are in [`server/eval`](server/eval). An exercise takes about 8 seconds and costs about $0.002.
 
 ## Privacy
 
-Notes, dates and grades live on your device. Photos and text go to Claude only while the ants work, and our server doesn't keep them. Photos are deleted from the app as soon as they are read. [The details](https://ant-scribble.pages.dev/privacy).
+Notes, dates and grades live on your device. Photos and text go to Claude only while the ants work, and our server doesn't keep them. The one exception is a report you choose to send: that answer and what you write are saved so we can look at it. Photos are deleted from the app as soon as they are read. [The details](https://ant-scribble.pages.dev/privacy).
 
 Without internet you can still read your notes, folders and calendar. New pages wait in line until the connection is back.
 
@@ -101,5 +101,5 @@ npm test
 
 - 3D ant by [mujtaba-io](brand/README.md) (CC0), redrawn in pencil with our own filter. See [`brand/`](brand).
 - Icons: [Streamline Freehand](https://www.streamlinehq.com) (CC BY 4.0).
-- Fonts: Cabin Sketch, Patrick Hand and Atkinson Hyperlegible Next, made by the Braille Institute for people who struggle to read (OFL).
+- Fonts (OFL): Cabin Sketch, Patrick Hand, and Atkinson Hyperlegible Next, which the Braille Institute made for people who struggle to read.
 - Made with help from Claude Code.

@@ -26,7 +26,7 @@ brand/    How the ant is drawn: Blender, then a pencil filter in Python
 | `scripts/`        | `passes.mjs` makes pass codes to sell or give away                                           |
 | `eval/`           | 64 exercises, 29 with a planted mistake, and the script that measures the engineer           |
 
-Nothing about a student is stored: the database has counters, cached formulas, reported answers and, when plans are on, which random device number used a pass.
+Nothing about a student is stored unless they send it in a report: the database has counters, a daily key that scrambles network addresses, cached formulas, reported answers (a page report includes the text of that page) and, when plans are on, our own ads and which random device number used a pass.
 
 ## App
 
@@ -54,7 +54,7 @@ Files ending in `.web.ts` replace their neighbor in the browser. After building,
 - **The map is one line per note.** The teacher gets the map, not the notes, and opens the ones she needs. It is cheaper and she gets lost less.
 - **No streaks.** Colony ants are never lost. An app for people with ADHD should not punish a bad week.
 - **Undo gives back only what the action touched.** The ants keep working during those seconds, and their work stays.
-- **A pass is a code, not an account.** It is tied to the random number of the device, so it works the same in the phone, the browser and the desktop app. A copy from Google Play hides it (`EXPO_PUBLIC_STORE=play`), because that store only allows its own payments.
+- **A pass is a code, not an account.** It is tied to the random number of the device, so it works the same in the phone, the browser and the desktop app. A build made with `EXPO_PUBLIC_STORE=play` hides it, because that store only allows its own payments. The release workflow does not set it yet: do that before turning `PLANS` on.
 - **One small model for everything** (Claude Haiku 5.5). Reading a photo and solving two exercises costs about half a cent.
 
 ## Working on it
@@ -62,9 +62,9 @@ Files ending in `.web.ts` replace their neighbor in the browser. After building,
 ```sh
 npm install
 echo 'ANTHROPIC_API_KEY=...' > server/.dev.vars
+npx wrangler d1 execute ant-scribble --local --file server/schema.sql -c server/wrangler.jsonc
 npm run build && npm run dev     # everything at http://localhost:8787
 npm run check                    # format, types and tests
 ```
 
-To try the paid side on your computer: `npx wrangler dev --var PLANS:on -c server/wrangler.jsonc`, make codes with
-`node server/scripts/passes.mjs 3 30` and load the `passes.sql` it writes with `wrangler d1 execute ant-scribble --local --file passes.sql`.
+To try the paid side on your computer: `npx wrangler dev --var PLANS:on -c server/wrangler.jsonc`, make codes with `node server/scripts/passes.mjs 3 30` and load the `passes.sql` it writes with `npx wrangler d1 execute ant-scribble --local --file passes.sql -c server/wrangler.jsonc`.

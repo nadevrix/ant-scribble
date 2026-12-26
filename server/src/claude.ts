@@ -5,7 +5,7 @@ import Anthropic from '@anthropic-ai/sdk'
 export const MODEL = 'claude-haiku-5-5'
 const PYTHON = { type: 'code_execution_20260521', name: 'code_execution' } as const
 
-// Dollars per token, which is the same number as micro-dollars per million tokens.
+// Micro-dollars per token, which is the same number as dollars per million tokens.
 const PRICE = { input: 0.1, output: 0.5, cacheWrite: 0.125, cacheRead: 0.01 }
 
 export type Effort = 'low' | 'medium' | 'high'

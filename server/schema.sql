@@ -1,4 +1,5 @@
--- The server never stores notes, photos or chats. Only counters, reports people send, and a formula cache.
+-- The server never stores notes, photos or chats on its own. It keeps counters, a formula cache, what a student
+-- chooses to report (a page report carries the text of that page) and, when plans are on, pass codes and our own ads.
 CREATE TABLE IF NOT EXISTS usage (
   day TEXT NOT NULL,
   who TEXT NOT NULL,

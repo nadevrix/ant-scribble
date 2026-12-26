@@ -18,7 +18,7 @@ export default function Add() {
   const [busy, setBusy] = useState(false)
 
   const finish = (count: number) => {
-    // Adding something is asking the ants to work: if they had stopped, they try again now.
+    // Adding a page is a good moment to try the connection again. A pause for today's limit stays: trying would not help.
     if (get().pause === 'offline') resume()
     say(count === 1 ? t('antsHaveIt') : t('antsHaveThem', { n: count }))
     router.dismissTo('/')

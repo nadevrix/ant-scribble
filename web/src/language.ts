@@ -26,7 +26,8 @@ const SPANISH: Record<string, string> = {
   nowTitle: 'La abres y hay una sola cosa que hacer',
   nowBody:
     'Pensada para estudiantes que se paralizan frente a una lista llena, algo muy común con TDAH. El primer paso siempre dura dos minutos, y el tiempo que queda es un lápiz que se va gastando.',
-  nowGuilt: 'Sin rachas. Los avisos paran cuando dices que ya lo hiciste. Todo se puede deshacer.',
+  nowGuilt:
+    'Sin rachas. Los avisos paran cuando dices que ya lo hiciste. Lo que borras, mueves o renombras se puede deshacer.',
   stepWhere: 'Examen de Cálculo, en 3 días',
   stepWhat: 'Abre el apunte y lee solo la fórmula',
   stepTime: '2 minutos',

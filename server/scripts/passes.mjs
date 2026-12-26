@@ -1,6 +1,6 @@
 // Makes pass codes to sell or give away.
 //   node server/scripts/passes.mjs <how many> <days each> > codes.txt
-// It prints the codes (keep them: they cannot be recovered) and writes passes.sql next to where you run it. Then:
+// It prints the codes (keep them: they cannot be recovered) and writes passes.sql in the folder you run it from. Then:
 //   npx wrangler d1 execute ant-scribble --remote --file passes.sql -c server/wrangler.jsonc
 import { createHash, randomInt } from 'node:crypto'
 import { writeFileSync } from 'node:fs'

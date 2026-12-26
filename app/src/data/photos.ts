@@ -1,3 +1,4 @@
+// Photos from the camera, the gallery or a dropped file, made small before they are sent.
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
 

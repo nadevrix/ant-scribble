@@ -21,7 +21,7 @@ interface Bubble {
   undo?: () => void
 }
 
-/** Why the ants stopped: no internet, everybody's money for today ran out, or this device used its pages. */
+/** Why the ants stopped: no internet, today's calls or money ran out, this device used its pages, or the server is crowded. */
 export type Pause = '' | 'offline' | 'limit' | 'pages' | 'busy'
 
 /** What the server says this device may use. Null until it answers, and while plans are off. */
@@ -76,7 +76,10 @@ export const { getState: get, setState: set } = useStore
 
 const PARTS = ['folders', 'events', 'subjects', 'messages', 'settings', 'counter', 'device'] as const
 
-/** A random number, not tied to the phone or to a person. The server only uses it to count calls. */
+/**
+ * A random number, not tied to the phone or to a person. The server uses it to count calls and, when plans are
+ * on, pages per day and which pass belongs to this device.
+ */
 export const newDevice = () =>
   Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join('')
 
@@ -158,12 +161,16 @@ export function say(text: string, undo?: () => void) {
   setTimeout(() => get().bubble?.id === id && set({ bubble: null }), undo ? 8000 : 4000)
 }
 
-/** Does something and offers to take it back. States never change in place, so going back is putting the old one. */
+/**
+ * Does something and offers to take it back. States never change in place, so comparing before and after shows
+ * what the action touched: those notes and events go back one by one, and folders and subjects go back as whole
+ * lists only if the action changed them.
+ */
 export function undoable(text: string, action: () => void) {
   const before = get()
   action()
   const after = get()
-  // Only what the action touched goes back. The ants keep working meanwhile, and their work must not be undone.
+  // What the ants did to other notes in the meantime stays.
   say(text, () =>
     set((now) => ({
       notes: mended(before.notes, after.notes, now.notes),
@@ -177,7 +184,10 @@ export function undoable(text: string, action: () => void) {
 
 const byId = <T extends { id: string }>(list: T[]) => Object.fromEntries(list.map((x) => [x.id, x]))
 
-/** A note that comes back in the middle of a job waits for its turn again: nobody is working on it anymore. */
+/**
+ * A note that comes back in the middle of a job waits for its turn again: the job that had it may have ended
+ * while it was gone, and that answer was thrown away.
+ */
 const rested = <T>(thing: T): T => {
   const note = thing as unknown as Note
   if (!note?.stages || !Array.isArray(note.exercises)) return thing

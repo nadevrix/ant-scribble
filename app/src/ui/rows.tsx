@@ -1,3 +1,4 @@
+// Rows the lists share: a note, an empty line, and how a date is said.
 import { router } from 'expo-router'
 import { Pressable, View } from 'react-native'
 import { dateOf, daysUntil } from '../core/dates.ts'

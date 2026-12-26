@@ -1,3 +1,4 @@
+# Runs on every push to main and every pull request: format, types, tests and a full build.
 name: Check
 on:
   push:

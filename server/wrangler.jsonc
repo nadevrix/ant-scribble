@@ -8,7 +8,8 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "d1_databases": [{ "binding": "DB", "database_name": "ant-scribble" }],
-  // PLANS "on" starts the free pages per day, the passes and our own ads. Off, everything is free as before.
+  // PLANS "on" starts the free pages per day, the passes and our own ads. While it is off, pages are not counted and
+  // nothing is sold.
   "vars": {
     "DAILY_BUDGET_USD": "2",
     "DEVICE_CALLS_PER_DAY": "150",

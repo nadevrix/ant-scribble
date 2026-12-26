@@ -1,3 +1,5 @@
+// The frame of every screen: the notebook header, the ruled page, the sheet that comes up from below and the bubble
+// that offers undo.
 import { router } from 'expo-router'
 import { type ReactNode, useEffect, useRef } from 'react'
 import {

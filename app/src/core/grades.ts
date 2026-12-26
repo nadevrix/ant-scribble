@@ -1,3 +1,4 @@
+// Grades: what is already earned and what is still needed to pass.
 import type { Subject } from './types.ts'
 
 export interface Standing {
