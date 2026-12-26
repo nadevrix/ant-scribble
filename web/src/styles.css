@@ -466,6 +466,10 @@ h2 {
   flex-wrap: wrap;
   gap: 0.4rem 1.6rem;
 }
+/* The row for testers stays out of sight until there is a group to join. */
+.downloads li[hidden] {
+  display: none;
+}
 .downloads span {
   flex-basis: 100%;
   color: var(--soft);

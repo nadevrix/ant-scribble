@@ -1,4 +1,5 @@
 import './styles.css'
+import { STORES } from './beta.ts'
 import { startColony } from './colony.ts'
 import { startLanguage, t } from './language.ts'
 import { isMoving, onMotion, setMoving } from './motion.ts'
@@ -58,3 +59,10 @@ addEventListener('pointermove', (event) => {
 
 startWriters()
 startColony()
+
+for (const [id, address] of Object.entries(STORES)) {
+  const row = document.getElementById(id)
+  if (!row || !address) continue
+  row.hidden = false
+  row.querySelector('a')?.setAttribute('href', address)
+}

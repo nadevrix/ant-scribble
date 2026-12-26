@@ -10,7 +10,7 @@ const SPANISH: Record<string, string> = {
   fixwhy: 'Al integrar, el signo menos de la integral se perdió.',
   wrongTitle: '¿Y si tu apunte está mal? Te avisa.',
   wrongBody:
-    'Cada ejercicio se resuelve otra vez con Python, sin mirar tu respuesta. Si la tuya no coincide, ves la línea exacta donde se torció.',
+    'Cada ejercicio se resuelve otra vez con Python, sin mirar tu respuesta. Si la tuya no coincide, ves la línea exacta donde está el error.',
   wrongReal: 'Le dimos una foto de esta hoja, y esa es su respuesta.',
   orgTitle: 'La organizadora lee la foto',
   orgBody:
@@ -31,6 +31,11 @@ const SPANISH: Record<string, string> = {
   stepWhat: 'Abre el apunte y lee solo la fórmula',
   stepTime: '2 minutos',
   getTitle: 'Llévatela',
+  beta: 'Entrar a la prueba de Google Play',
+  betaNote:
+    'Necesitamos 12 testers durante 14 días para entrar a Google Play. Únete al grupo con tu cuenta de Google y ahí llega el enlace para instalarla.',
+  store: 'Conseguirla en Microsoft Store',
+  storeNote: 'Se instala sin el aviso de Windows y se actualiza sola.',
   android: 'Descargar para Android',
   androidNote: 'Android te pedirá permiso para instalar desde el navegador. Todavía no está en Google Play.',
   windows: 'Descargar para Windows',
