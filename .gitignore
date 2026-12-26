@@ -17,3 +17,8 @@ __pycache__/
 *.exe
 *.AppImage
 release/
+
+# Pass codes are money: never in the repository
+passes.sql
+codes*.txt
+*.aab

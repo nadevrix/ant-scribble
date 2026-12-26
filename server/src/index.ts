@@ -9,6 +9,7 @@ import { isDay } from './checks.ts'
 import { AgentError, type Claude } from './claude.ts'
 import { findFormula } from './formulas.ts'
 import { type Env, enter, settle, today } from './limits.ts'
+import { deviceOf, planOf, redeem, returnPage, takePage } from './plans.ts'
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -141,6 +142,15 @@ export default {
     if (pathname.startsWith('/app/')) return env.ASSETS.fetch(`${origin}/app/`)
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS })
     if (pathname === '/api/health') return json({ ok: true })
+    const device = deviceOf(request)
+    // What this device may use today. It costs nothing, so it does not go through the limits.
+    if (pathname === '/api/pass') return json({ ok: true, plan: await planOf(env, device) })
+    if (pathname === '/api/redeem' && request.method === 'POST') {
+      const body = await request.json<Body>().catch(() => ({}) as Body)
+      const until = typeof body.code === 'string' ? await redeem(env, device, body.code.slice(0, 40)) : null
+      if (!until) return json({ ok: false, error: 'bad_code' }, 400)
+      return json({ ok: true, plan: await planOf(env, device) })
+    }
     const route = routes[pathname]
     if (!route || request.method !== 'POST') return json({ ok: false, error: 'not_found' }, 404)
 
@@ -159,13 +169,22 @@ export default {
       return json({ ok: false, error: 'bad_request', detail }, 400)
     }
 
+    // Reading a page is what is counted per day. Everything else about that page comes with it.
+    const paged = pathname === '/api/read'
+    if (paged && !(await takePage(env, device))) return json({ ok: false, error: 'pages' }, 429)
     const pass = await enter(env, request, pathname, letters)
-    if (!pass) return json({ ok: false, error: 'limit' }, 429)
+    if (!pass) {
+      if (paged) await returnPage(env, device)
+      return json({ ok: false, error: 'limit' }, 429)
+    }
 
     const claude: Claude = { key: env.ANTHROPIC_API_KEY, spent: 0, unknown: false }
     const answer = async (): Promise<Body> => {
+      let read = false
       try {
         const result = await work(claude)
+        // A page nobody could read is not charged to the day.
+        read = (result.page as { usable?: boolean } | undefined)?.usable !== false
         return { ok: true, ...result, microUsd: Math.round(claude.spent) }
       } catch (error) {
         if (error instanceof AgentError) return { ok: false, error: error.code }
@@ -173,6 +192,7 @@ export default {
         return { ok: false, error: 'failed' }
       } finally {
         await settle(env, pass, claude)
+        if (paged && !read) await returnPage(env, device)
       }
     }
     const working = answer()

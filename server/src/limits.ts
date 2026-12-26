@@ -8,6 +8,11 @@ export interface Env {
   ANTHROPIC_API_KEY: string
   DAILY_BUDGET_USD: string
   DEVICE_CALLS_PER_DAY: string
+  /** "on" turns on the daily pages, the passes and our own ads. See plans.ts */
+  PLANS?: string
+  FREE_PAGES_PER_DAY?: string
+  PASS_PAGES_PER_DAY?: string
+  BUY_URL?: string
 }
 
 const EVERYBODY = 'all'
