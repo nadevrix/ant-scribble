@@ -23,5 +23,9 @@
     "workerd@1.20261217.1": true,
     "esbuild@0.28.2": true,
     "sharp@0.35.5": true
+  },
+  "overrides": {
+    "react-native-worklets": "0.13.3",
+    "react-native-reanimated": "4.7.1"
   }
 }
