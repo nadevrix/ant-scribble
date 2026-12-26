@@ -252,3 +252,20 @@ export function Field({
 export const Row = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => (
   <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, style]}>{children}</View>
 )
+
+/** A line of a notebook in handwriting. The little numbers borrow another font: in this one, ¹ looks like a comma. */
+export function Handwritten({ line, size, tone = '#2b3a78' }: { line: string; size: number; tone?: string }) {
+  return (
+    <Text style={{ fontFamily: font.hand, fontSize: size, lineHeight: size * 1.35, color: tone }}>
+      {line.split(/([⁰¹²³⁴-⁹₀-₉]+)/).map((part, i) =>
+        i % 2 ? (
+          <Text key={i} style={{ fontFamily: font.text }}>
+            {part}
+          </Text>
+        ) : (
+          part
+        ),
+      )}
+    </Text>
+  )
+}

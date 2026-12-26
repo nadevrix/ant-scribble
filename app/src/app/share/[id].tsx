@@ -6,7 +6,7 @@ import { sharePicture } from '../../data/files'
 import { PUBLIC } from '../../data/server'
 import { say, useStore } from '../../data/store'
 import { Ant } from '../../ui/Ant'
-import { PencilButton, Row, Say } from '../../ui/basics'
+import { Handwritten, PencilButton, Row, Say } from '../../ui/basics'
 import { Ring } from '../../ui/Ring'
 import { Header, Screen, Scroll } from '../../ui/screen'
 import { color } from '../../ui/theme'
@@ -52,9 +52,7 @@ export default function Share() {
               on
               style={{ alignSelf: 'flex-start', paddingHorizontal: 18, paddingVertical: 8, marginLeft: -8 }}
             >
-              <Say voice="hand" style={{ fontSize: 24, lineHeight: 32 }}>
-                {plain(line)}
-              </Say>
+              <Handwritten line={plain(line)} size={24} />
             </Ring>
             <Say voice="small" style={{ marginTop: 8 }}>
               {t('shareAnts')}

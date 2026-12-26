@@ -6,10 +6,10 @@ import { plain } from '../core/plain.ts'
 import { addExample, example } from '../data/example'
 import { changeSettings } from '../data/store'
 import { Ant } from '../ui/Ant'
-import { buzz, InkLink, PencilButton, Row, Say } from '../ui/basics'
+import { buzz, Handwritten, InkLink, PencilButton, Row, Say } from '../ui/basics'
 import { Ring } from '../ui/Ring'
 import { Screen, Scroll } from '../ui/screen'
-import { color, font } from '../ui/theme'
+import { color } from '../ui/theme'
 import { useWords } from '../words'
 
 export default function Welcome() {
@@ -73,19 +73,13 @@ export default function Welcome() {
               }}
             >
               <Ring on={state === 'found' && i === wrong} style={{ paddingHorizontal: 8, marginLeft: -8 }}>
-                <Say
-                  style={{ fontFamily: font.hand, fontSize: size, lineHeight: size * 1.35, color: '#2b3a78' }}
-                >
-                  {line}
-                </Say>
+                <Handwritten line={line} size={size} />
               </Ring>
             </View>
           ))}
           {state === 'found' && (
             <View style={{ paddingTop: 10, gap: 2 }}>
-              <Say voice="hand" tone={color.red}>
-                {plain(exercise.comparison.fix)}
-              </Say>
+              <Handwritten line={plain(exercise.comparison.fix)} size={21} tone={color.red} />
               <Say voice="small" tone={color.ink}>
                 {t('exampleWhy')}
               </Say>

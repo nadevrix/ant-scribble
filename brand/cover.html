@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- The picture that shows up when someone shares the link. Open it from the local server and capture 1200 x 630. -->
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Sketch; src: url(../node_modules/@fontsource/cabin-sketch/files/cabin-sketch-latin-700-normal.woff2); }
+  @font-face { font-family: Hand; src: url(../node_modules/@fontsource/patrick-hand/files/patrick-hand-latin-400-normal.woff2); }
+  body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; background: repeating-linear-gradient(#f7f9fd 0 50px, #cfdcf5 50px 52px); color: #26262e; }
+  body::before { content: ''; position: absolute; left: 74px; top: 0; bottom: 0; width: 3px; background: #f3a6a0; }
+  h1 { font: 700 138px/0.92 Sketch, fantasy; margin: 0; position: absolute; left: 118px; top: 66px; }
+  p { font: 45px/52px Hand, cursive; margin: 0; position: absolute; left: 122px; top: 352px; width: 600px; }
+  .line { font: 40px/1 Hand, cursive; color: #2b3a78; position: absolute; left: 122px; top: 540px; padding: 8px 20px; }
+  .line::after { content: ''; position: absolute; inset: -8px -10px; border: 5px solid #d92b20; border-radius: 50% 46% 52% 48% / 58% 50% 56% 48%; transform: rotate(-1.4deg); }
+  img { position: absolute; right: 10px; bottom: 8px; height: 600px; }
+</style>
+<h1>Ant<br />Scribble</h1>
+<p>Messy notes in, clear lessons out. It even tells you when your notebook is wrong.</p>
+<div class="line">= [ x eˣ + eˣ ]</div>
+<img src="../web/public/ants/still/mascot-write.webp" alt="" />
