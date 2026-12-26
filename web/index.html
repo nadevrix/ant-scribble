@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ant Scribble: messy notes in, clear lessons out</title>
+    <meta
+      name="description"
+      content="Take a photo of your worst notes. Four ants read them, fix them, check the exercises with Python, file them and teach them back to you. Free, no account."
+    />
+    <meta name="theme-color" content="#f7f9fd" />
+    <meta property="og:title" content="Ant Scribble" />
+    <meta property="og:description" content="Messy notes in, clear lessons out. It even tells you when your notebook is wrong." />
+    <meta property="og:image" content="/cover.png" />
+    <link rel="icon" href="/favicon.png" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content" data-t="skip">Skip to content</a>
+    <header class="bar">
+      <a class="brand" href="/"><img src="/icon-192.png" alt="" width="40" height="40" />Ant Scribble</a>
+      <nav>
+        <button type="button" id="motion" aria-pressed="false" data-t="pause">Pause motion</button>
+        <button type="button" id="language" lang="es">Español</button>
+      </nav>
+    </header>
+
+    <main id="content">
+      <section class="page" id="top">
+        <canvas id="writers" aria-hidden="true"></canvas>
+        <div class="hero">
+          <h1><span>Ant</span> <span>Scribble</span></h1>
+          <p class="lede" data-t="lede">Throw in your worst notes. Four ants fix them, file them and teach them back to you.</p>
+          <div class="actions">
+            <a class="pencil-button" href="#get" data-t="get">Get the app</a>
+            <a class="ink-link" href="/app" data-t="try">Try it in the browser</a>
+          </div>
+          <p class="small" data-t="free">Free. No account. Your notes stay on your device.</p>
+        </div>
+        <div class="mascot" id="mascot" aria-hidden="true"></div>
+        <div class="hole" id="hole" aria-hidden="true"></div>
+      </section>
+
+      <div class="ground" id="ground">
+        <canvas id="soil" aria-hidden="true"></canvas>
+        <canvas id="walkers" aria-hidden="true"></canvas>
+
+        <section class="chamber wide" id="wrong">
+          <div class="notebook" role="img" data-label="notebook" aria-label="A notebook page where the student lost a minus sign. The engineer ant circled the line in red and wrote the right answer.">
+            <p class="hand"><i>∫</i><span class="limits"><sup>1</sup><sub>0</sub></span> x e<sup>x</sup> dx</p>
+            <p class="hand">u = x &nbsp; dv = e<sup>x</sup> dx</p>
+            <p class="hand">= x e<sup>x</sup> − <i>∫</i> e<sup>x</sup> dx</p>
+            <p class="hand">= [ x e<sup>x</sup> + e<sup>x</sup> ]<span class="limits"><sup>1</sup><sub>0</sub></span></p>
+            <p class="hand">= 2e − 1</p>
+            <svg aria-hidden="true" class="circle" viewBox="0 0 320 90" preserveAspectRatio="none"><path pathLength="1" d="M52 22C120 2 262 4 296 30c30 24-28 50-126 53C78 86 6 74 9 45 12 22 70 9 150 8c60-1 120 4 150 18" /></svg>
+            <p class="fix"><span data-t="fixwhy">The minus sign in front of the integral was dropped.</span><b>= [ x e<sup>x</sup> − e<sup>x</sup> ]<span class="limits"><sup>1</sup><sub>0</sub></span> = 1</b></p>
+          </div>
+          <div class="say">
+            <h2 data-t="wrongTitle">Your notes can be wrong. It checks.</h2>
+            <p data-t="wrongBody">Every exercise is solved again with Python, without looking at your answer. If yours doesn’t match, you see the exact line where it went off.</p>
+            <p data-t="wrongReal">We gave it a photo of this page, and that is its answer.</p>
+          </div>
+          <img class="ant" data-ant="engineer-write" width="240" height="240" alt="" />
+        </section>
+
+        <section class="chamber left" id="organizer">
+          <img class="ant" data-ant="organizer-walk" width="240" height="240" alt="" />
+          <div class="say">
+            <h2 data-t="orgTitle">The organizer reads the photo</h2>
+            <p data-t="orgBody">Crooked, stained or half erased. It turns the page into text, notices the exam date in the corner and puts it in a folder: subject, topic, difficulty.</p>
+            <p data-t="orgMove">You can move everything afterwards, like files on your phone.</p>
+          </div>
+        </section>
+
+        <section class="chamber right" id="literary">
+          <img class="ant" data-ant="literary-write" width="240" height="240" alt="" />
+          <div class="say">
+            <h2 data-t="litTitle">The writer fixes your spelling</h2>
+            <p data-t="litBody">It keeps your words and your order. It can’t touch a number or a formula: if one moves, the app throws the correction away.</p>
+          </div>
+        </section>
+
+        <section class="chamber left" id="teacher">
+          <img class="ant" data-ant="teacher-think" width="240" height="240" alt="" />
+          <div class="say">
+            <h2 data-t="teaTitle">The teacher is the only one who talks</h2>
+            <p data-t="teaBody">Ask while the others are still working. It looks at the map of your notes, opens only the ones it needs and explains one idea at a time.</p>
+            <p data-t="teaCal">Say “I have an exam on Friday at ten” and it goes on your calendar.</p>
+          </div>
+        </section>
+
+        <section class="chamber wide" id="now">
+          <div class="say">
+            <h2 data-t="nowTitle">You open it and there is one thing to do</h2>
+            <p data-t="nowBody">Made for students who freeze in front of a full list, which happens a lot with ADHD. The first step always takes two minutes, and the time left is a pencil that gets shorter.</p>
+            <p data-t="nowGuilt">No streaks. Reminders stop when you say you’re done. Everything can be undone.</p>
+          </div>
+          <div class="step" aria-hidden="true">
+            <p class="step-where" data-t="stepWhere">Calculus exam, in 3 days</p>
+            <p class="step-what" data-t="stepWhat">Open the note and read only the formula</p>
+            <div class="timer"><i></i></div>
+            <p class="step-time" data-t="stepTime">2 minutes</p>
+          </div>
+        </section>
+
+        <section class="chamber wide" id="get">
+          <img class="ant" data-ant="mascot-cheer" width="240" height="240" alt="" />
+          <div class="say">
+            <h2 data-t="getTitle">Take it home</h2>
+            <ul class="downloads">
+              <li>
+                <a class="pencil-button" href="https://github.com/nadevrix/ant-scribble/releases/latest/download/AntScribble.apk" data-t="android">Download for Android</a>
+                <span data-t="androidNote">Android will ask you to allow installs from your browser. It isn’t on Google Play yet.</span>
+              </li>
+              <li>
+                <a class="pencil-button" href="https://github.com/nadevrix/ant-scribble/releases/latest/download/AntScribble-Setup.exe" data-t="windows">Download for Windows</a>
+                <span data-t="windowsNote">Windows may warn that it doesn’t know us. We’re new and the installer isn’t signed.</span>
+              </li>
+              <li>
+                <a class="ink-link" href="https://github.com/nadevrix/ant-scribble/releases/latest/download/AntScribble.AppImage" data-t="linux">Linux (AppImage)</a>
+                <a class="ink-link" href="/app" data-t="browser">Use it in the browser</a>
+              </li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="chamber wide" id="honest">
+          <div class="say">
+            <h2 data-t="honTitle">Before you trust four ants</h2>
+            <dl>
+              <dt data-t="hon1">It can make mistakes</dt>
+              <dd data-t="hon1b">Words it can’t read are marked [?]. Exercises it can’t prove say “not confirmed”.</dd>
+              <dt data-t="hon2">Your notes stay with you</dt>
+              <dd data-t="hon2b">They are saved on your device. Photos and text go to Claude, the AI behind the ants, only while they work. Our server doesn’t keep them.</dd>
+              <dt data-t="hon3">It needs internet to think</dt>
+              <dd data-t="hon3b">Reading your notes, folders and calendar works offline.</dd>
+              <dt data-t="hon4">It isn’t a treatment</dt>
+              <dd data-t="hon4b">It’s a study app designed with ADHD in mind. It doesn’t diagnose or replace help from a professional.</dd>
+            </dl>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <p data-t="foot">Made by one student and a colony of ants for ForgeHacks 2026.</p>
+      <p>
+        <a href="/privacy" data-t="privacy">Privacy</a>
+        <a href="https://github.com/nadevrix/ant-scribble" data-t="code">Source code</a>
+        <a href="https://opengameart.org/content/ant-3d-model-rigging-animated-low-poly-ish" data-t="credit">3D ant by mujtaba-io (CC0)</a>
+      </p>
+    </footer>
+  </body>
+</html>

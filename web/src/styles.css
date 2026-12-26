@@ -1,0 +1,573 @@
+@import "@fontsource/cabin-sketch/700.css";
+@import "@fontsource/patrick-hand/400.css";
+@import "@fontsource-variable/atkinson-hyperlegible-next";
+
+/* A color has one job. Yellow: touch it. Blue: structure and links. Red: a mistake. Green: confirmed. */
+:root {
+  --paper: #f7f9fd;
+  --sheet: #ffffff;
+  --rule: #cfdcf5;
+  --ink: #26262e;
+  --soft: #565664;
+  --yellow: #ffc20a;
+  --blue: #1f55e0;
+  --red: #d92b20;
+  --green: #b9f29a;
+  --hand: "Patrick Hand", cursive;
+  --sketch: "Cabin Sketch", "Arial Black", sans-serif;
+  --text: "Atkinson Hyperlegible Next Variable", "Segoe UI", sans-serif;
+  /* a pencil never draws two equal corners */
+  --wobble: 255px 18px 225px 20px / 18px 225px 20px 255px;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.125rem / 1.6 var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+html.still {
+  scroll-behavior: auto;
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+p,
+h1,
+h2,
+dl,
+ul {
+  margin: 0;
+}
+a {
+  color: var(--blue);
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 20;
+  background: var(--sheet);
+  padding: 0.5rem 1rem;
+}
+
+.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--ink);
+  font-weight: 650;
+  text-decoration: none;
+}
+.bar nav {
+  display: flex;
+  gap: 0.25rem;
+}
+.bar button {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0.6rem 0.8rem;
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.bar button:hover {
+  text-decoration-color: var(--yellow);
+}
+
+/* ---------- the sheet of paper ---------- */
+.page {
+  position: relative;
+  min-height: max(100svh, 640px);
+  padding: 100px clamp(1.25rem, 8vw, 9rem) 110px;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(clamp(0.6rem, 5vw, 5.5rem) - 2px),
+      #f3a6a0 0,
+      #f3a6a0 clamp(0.6rem, 5vw, 5.5rem),
+      transparent 0
+    ),
+    repeating-linear-gradient(transparent 0 38px, var(--rule) 38px 40px);
+}
+#writers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.hero {
+  position: relative;
+  z-index: 3;
+  max-width: 44rem;
+}
+h1 {
+  font: 700 clamp(4.4rem, min(15.5vw, 23svh), 12.5rem) / 0.86 var(--sketch);
+  /* the letters stand on the ruled lines */
+  line-height: round(nearest, 0.86em, 40px);
+  letter-spacing: -0.02em;
+  margin-left: -0.04em;
+  opacity: 0;
+  transition: opacity 1.8s ease-out;
+}
+h1 span {
+  display: block;
+  width: max-content;
+}
+h1.written,
+.still h1 {
+  opacity: 1;
+}
+.lede {
+  max-width: 30ch;
+  margin-top: 40px;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  line-height: 40px;
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.6rem;
+  margin-top: 30px;
+}
+.small {
+  margin-top: 24px;
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 40px;
+}
+.pencil-button {
+  display: inline-block;
+  padding: 0.85rem 1.7rem;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 3px solid var(--ink);
+  border-radius: var(--wobble);
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 3px 4px 0 var(--ink);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.pencil-button:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 4px 6px 0 var(--ink);
+}
+.pencil-button:active {
+  transform: translate(3px, 4px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.ink-link {
+  display: inline-block;
+  padding: 0.6rem 0;
+  font-weight: 650;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.mascot {
+  position: absolute;
+  z-index: 3;
+  right: clamp(1rem, 9vw, 11rem);
+  bottom: 5.5rem;
+  width: clamp(230px, min(33vw, 64svh), 520px);
+  aspect-ratio: 1;
+  background: url("/ants/look.webp") 50% 50% / 500% 300% no-repeat;
+}
+.hole {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 1.2rem;
+  width: 150px;
+  height: 46px;
+  margin-left: -75px;
+  background: var(--ink);
+  border-radius: 50% 48% 52% 50% / 60% 55% 45% 40%;
+  box-shadow:
+    0 0 0 5px var(--paper),
+    0 0 0 8px var(--ink),
+    2px 3px 0 11px color-mix(in srgb, var(--ink) 25%, transparent);
+}
+
+/* ---------- under the page ---------- */
+.ground {
+  position: relative;
+  padding: 11rem clamp(1rem, 5vw, 4rem) 9rem;
+  display: grid;
+  gap: 11rem;
+  border-top: 4px solid var(--ink);
+}
+#soil,
+#walkers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+.chamber {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  align-items: center;
+  gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
+  padding: clamp(2rem, 4vw, 3.2rem) clamp(1.4rem, 5vw, 4rem);
+}
+.chamber.left {
+  margin-left: max(0px, 6vw - 2rem);
+}
+.chamber.right {
+  justify-self: end;
+  margin-right: max(0px, 6vw - 2rem);
+  grid-template-columns: 1fr 290px;
+}
+.chamber.right .ant {
+  order: 2;
+}
+.chamber.wide {
+  max-width: 1060px;
+  justify-self: center;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 1.1fr);
+}
+.say {
+  display: grid;
+  gap: 0.9rem;
+}
+.say p {
+  max-width: 48ch;
+  text-wrap: pretty;
+}
+h2 {
+  font: 700 clamp(1.9rem, 3.6vw, 2.9rem) / 1.08 var(--sketch);
+  text-wrap: balance;
+}
+.ant:not([src]) {
+  visibility: hidden;
+}
+.ant {
+  width: 100%;
+  max-width: 290px;
+  height: auto;
+  aspect-ratio: 1;
+  justify-self: center;
+}
+
+/* the page with a mistake */
+#wrong {
+  max-width: 1120px;
+}
+#wrong .ant {
+  position: absolute;
+  max-width: 210px;
+  right: 1.5rem;
+  bottom: -4.2rem;
+}
+#wrong .say {
+  padding-bottom: 5rem;
+}
+.notebook {
+  position: relative;
+  padding: 24px 24px 20px 58px;
+  background:
+    linear-gradient(90deg, transparent 42px, #f3a6a0 42px 44px, transparent 44px),
+    repeating-linear-gradient(transparent 0 46px, var(--rule) 46px 48px), var(--sheet);
+  border: 3px solid var(--ink);
+  border-radius: var(--wobble);
+  rotate: -1.6deg;
+}
+.hand {
+  font: 400 2rem / 48px var(--hand);
+  white-space: nowrap;
+}
+.notebook sup,
+.notebook sub {
+  font-size: 0.62em;
+  line-height: 0;
+}
+.notebook i {
+  font-size: 1.25em;
+  line-height: 0;
+}
+.limits {
+  display: inline-grid;
+  line-height: 0.95;
+  vertical-align: middle;
+  margin: 0 0.15em 0 0.05em;
+}
+.limits sup,
+.limits sub {
+  line-height: 1;
+  vertical-align: 0;
+  font-size: 0.55em;
+}
+.circle {
+  position: absolute;
+  left: 34px;
+  top: 156px;
+  width: 270px;
+  height: 74px;
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.circle path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.9s 0.5s ease-in-out;
+  vector-effect: non-scaling-stroke;
+}
+.fix {
+  display: grid;
+  margin-top: 10px;
+  max-width: 24rem;
+  gap: 6px;
+  font: 400 1.5rem / 1.2 var(--hand);
+  color: var(--red);
+  opacity: 0;
+  transition: opacity 0.5s 1.4s;
+}
+.fix b {
+  width: fit-content;
+  color: var(--ink);
+  font-weight: 400;
+  font-size: 1.9rem;
+  padding: 0 0.4rem;
+  margin-left: -0.4rem;
+  background: linear-gradient(100deg, transparent 1%, var(--green) 3% 96%, transparent 99%);
+}
+.awake .circle path,
+.still .circle path {
+  stroke-dashoffset: 0;
+}
+.awake .fix,
+.still .fix {
+  opacity: 1;
+}
+
+/* one thing to do */
+#now {
+  grid-template-columns: minmax(0, 1.2fr) minmax(260px, 1fr);
+}
+.step {
+  padding: 1.6rem 1.7rem 1.4rem;
+  background: var(--sheet);
+  border: 3px solid var(--ink);
+  border-radius: var(--wobble);
+  rotate: 1.2deg;
+}
+.step-where {
+  color: var(--soft);
+  font-size: 1rem;
+}
+.step-what {
+  margin: 0.4rem 0 1.4rem;
+  font-size: 1.5rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+.step-time {
+  margin-top: 0.7rem;
+  font: 400 1.5rem / 1 var(--hand);
+}
+/* the pencil: rubber, metal, wood that wears down, tip */
+.timer {
+  height: 26px;
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink)) drop-shadow(0 1px 0 var(--ink))
+    drop-shadow(0 -1px 0 var(--ink));
+}
+.timer i {
+  display: block;
+  height: 100%;
+  background:
+    linear-gradient(90deg, #ff8fa3 0 18px, #aeb4bf 18px 30px, transparent 30px),
+    linear-gradient(transparent 32%, #0002 32% 36%, transparent 36% 66%, #0002 66% 70%, transparent 70%),
+    var(--yellow);
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 50%, calc(100% - 28px) 100%, 0 100%);
+}
+.awake .timer i {
+  animation: wear 9s linear infinite;
+}
+.still .timer i {
+  animation: none;
+}
+@keyframes wear {
+  from {
+    width: 100%;
+  }
+  88%,
+  to {
+    width: 26%;
+  }
+}
+
+.downloads {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1.3rem;
+}
+.downloads li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+}
+.downloads span {
+  flex-basis: 100%;
+  color: var(--soft);
+  font-size: 1rem;
+  max-width: 48ch;
+}
+#get {
+  grid-template-columns: 290px 1fr;
+  max-width: 920px;
+}
+#honest {
+  grid-template-columns: 1fr;
+}
+dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto auto auto;
+  grid-auto-flow: column;
+  gap: 0.2rem 3rem;
+}
+dt {
+  font-weight: 700;
+}
+dd {
+  margin: 0 0 1.2rem;
+  max-width: 44ch;
+}
+
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 2rem;
+  padding: 2rem clamp(1rem, 5vw, 4rem);
+  border-top: 4px solid var(--ink);
+  font-size: 1rem;
+}
+footer a {
+  display: inline-block;
+  padding: 0.4rem 0;
+  margin-right: 1.4rem;
+}
+
+/* ---------- plain pages ---------- */
+.legal {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 7rem 1.25rem 5rem;
+}
+.legal h1 {
+  opacity: 1;
+  font-size: clamp(3rem, 9vw, 5rem);
+  margin: 0 0 1rem;
+}
+.legal h2 {
+  font-size: 1.6rem;
+  margin: 2.2rem 0 0.5rem;
+}
+.legal p + p,
+.legal li + li {
+  margin-top: 0.7rem;
+}
+
+@media (max-width: 860px) {
+  .page {
+    padding-bottom: 21rem;
+  }
+  .mascot {
+    bottom: 5.4rem;
+    right: 50%;
+    translate: 50% 0;
+    width: 250px;
+  }
+  .ground {
+    gap: 8rem;
+    padding-top: 9rem;
+  }
+  .chamber,
+  .chamber.right,
+  .chamber.wide,
+  #get,
+  #now {
+    grid-template-columns: minmax(0, 1fr);
+    margin-inline: 0;
+  }
+  .chamber.right .ant {
+    order: 0;
+  }
+  .ant {
+    max-width: 210px;
+  }
+  #wrong .ant {
+    position: static;
+    margin-top: -5rem;
+  }
+  #wrong .say {
+    padding-bottom: 5rem;
+  }
+  .hand {
+    font-size: 1.7rem;
+  }
+  .circle {
+    width: 240px;
+  }
+  dl {
+    display: block;
+  }
+}
+@media (max-width: 460px) {
+  html {
+    font-size: 1.0625rem;
+  }
+  .bar nav button {
+    padding: 0.6rem 0.4rem;
+    font-size: 0.95rem;
+  }
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
