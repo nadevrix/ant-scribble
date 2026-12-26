@@ -53,6 +53,11 @@ const SPANISH: Record<string, string> = {
   privacy: 'Privacidad (en inglés)',
   code: 'Código fuente',
   credit: 'Hormiga 3D de mujtaba-io (CC0)',
+  icons: 'Íconos de Streamline (CC BY 4.0)',
+  screensTitle: 'La app de verdad',
+  note: 'Un apunte con la línea del error encerrada en rojo',
+  now: 'La primera pantalla, con una sola cosa para hacer en dos minutos',
+  teacher: 'La profesora explicando el error con el apunte del estudiante',
 }
 
 const english: Record<string, string> = { play: 'Play motion' }
@@ -65,6 +70,10 @@ function use(language: 'en' | 'es') {
   document.documentElement.lang = language
   for (const element of document.querySelectorAll<HTMLElement>('[data-t]'))
     element.textContent = t(element.dataset.t!)
+  for (const image of document.querySelectorAll<HTMLImageElement>('[data-screen]')) {
+    image.src = `/screens/${language}-${image.dataset.screen}.webp`
+    image.alt = t(image.dataset.screen!)
+  }
   const button = document.querySelector<HTMLButtonElement>('#language')!
   button.textContent = language === 'es' ? 'English' : 'Español'
   button.lang = language === 'es' ? 'en' : 'es'
@@ -75,6 +84,8 @@ function use(language: 'en' | 'es') {
 export function startLanguage() {
   for (const element of document.querySelectorAll<HTMLElement>('[data-t]'))
     english[element.dataset.t!] = element.textContent!.trim()
+  for (const image of document.querySelectorAll<HTMLImageElement>('[data-screen]'))
+    english[image.dataset.screen!] = image.dataset.alt!
   const saved = localStorage.getItem('language')
   use(saved === 'es' || (!saved && navigator.language.startsWith('es')) ? 'es' : 'en')
   document.querySelector('#language')!.addEventListener('click', () => use(current === 'es' ? 'en' : 'es'))

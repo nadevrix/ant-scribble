@@ -262,6 +262,27 @@ h1.written,
   justify-self: center;
   grid-template-columns: minmax(280px, 1fr) minmax(0, 1.1fr);
 }
+#screens {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+.strip {
+  display: flex;
+  gap: clamp(1rem, 3vw, 2.4rem);
+  max-width: 100%;
+  padding: 0.6rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+.strip img {
+  flex: none;
+  width: clamp(210px, 25vw, 270px);
+  height: auto;
+  border: 5px solid var(--ink);
+  border-radius: 26px 22px 28px 20px;
+  background: var(--paper);
+  scroll-snap-align: center;
+}
 .say {
   display: grid;
   gap: 0.9rem;
