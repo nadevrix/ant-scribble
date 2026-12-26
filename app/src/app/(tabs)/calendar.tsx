@@ -5,6 +5,7 @@ import { byDate, open } from '../../core/order.ts'
 import { plain } from '../../core/plain.ts'
 import type { Event } from '../../core/types.ts'
 import { changeEvent, undoable, useStore } from '../../data/store'
+import { AskReminders } from '../../ui/AskReminders'
 import { buzz, IconButton, InkLink, PencilButton, Row, Say } from '../../ui/basics'
 import { EventForm } from '../../ui/EventForm'
 import { Month } from '../../ui/Month'
@@ -43,6 +44,7 @@ export default function Calendar() {
             <InkLink label={t('addEvent')} onPress={() => setForm('new')} />
           </Row>
         )}
+        <AskReminders />
         {coming.length > 0 && <Say voice="heading">{t('comingUp')}</Say>}
         {coming.map((e) => (
           <EventRow key={e.id} event={e} onEdit={() => setForm(e)} />

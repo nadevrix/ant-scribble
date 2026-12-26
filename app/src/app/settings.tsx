@@ -55,6 +55,7 @@ export default function SettingsScreen() {
               onPress={async () => {
                 const yes = await allowReminders()
                 setAllowed(yes)
+                changeSettings({ asked: true })
                 if (!yes) say(t('remindersOff'))
               }}
             />

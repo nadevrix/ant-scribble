@@ -53,7 +53,11 @@ const TOOLS: Record<string, Tool> = {
         ],
       })),
     )
-    const day = dateOf(date).toLocaleDateString(language(), { weekday: 'long', day: 'numeric', month: 'long' })
+    const day = dateOf(date).toLocaleDateString(language(), {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    })
     return { answer: `Added for ${day} ${time}.`, label: title }
   },
   async move_note({ id, subject, topic }) {

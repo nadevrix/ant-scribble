@@ -1,6 +1,6 @@
 import { router } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
-import { Platform, Pressable, TextInput, View } from 'react-native'
+import { Keyboard, Platform, Pressable, TextInput, View } from 'react-native'
 import { plain } from '../../core/plain.ts'
 import { say, set, useStore } from '../../data/store'
 import { askTeacher } from '../../data/teacher'
@@ -28,6 +28,7 @@ export default function Teacher() {
   const send = async (question: string, note = about) => {
     if (!question.trim() || busy) return
     setText('')
+    if (Platform.OS !== 'web') Keyboard.dismiss()
     setBusy(true)
     await askTeacher(question.trim(), note, setWork)
     setWork('')
@@ -135,7 +136,8 @@ export default function Teacher() {
               placeholderTextColor={color.soft}
               accessibilityLabel={t('askAnything')}
               multiline
-              rows={1}
+              // On Android a number of rows would fix the height; without it the box grows with the text.
+              rows={Platform.OS === 'web' ? 1 : undefined}
               submitBehavior="submit"
               onSubmitEditing={() => send(text)}
               onKeyPress={(event) => {

@@ -255,6 +255,8 @@ const WORDS = {
     'A week before, three days, one day and the same day. They stop when you say you did it.',
     'Una semana antes, tres días, un día y el mismo día. Paran cuando dices que ya lo hiciste.',
   ],
+  remindMe: ['Shall I remind you before?', '¿Te aviso antes?'],
+  notNow: ['Not now', 'Ahora no'],
   remindersAsk: ['Allow reminders', 'Permitir avisos'],
   remindersWeb: [
     'In the browser they only show while the app is open.',

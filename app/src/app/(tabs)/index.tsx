@@ -11,6 +11,7 @@ import { addExample } from '../../data/example'
 import { planSteps, smallestStep } from '../../data/plan'
 import { changeEvent, removeNotes, undoable, useStore } from '../../data/store'
 import { Ant, type Film, Walkers } from '../../ui/Ant'
+import { AskReminders } from '../../ui/AskReminders'
 import { buzz, IconButton, InkLink, PencilButton, Row, Say } from '../../ui/basics'
 import { EventForm } from '../../ui/EventForm'
 import { Pencil } from '../../ui/Pencil'
@@ -38,6 +39,7 @@ export default function Now() {
       </Header>
       <Scroll>
         {!all.length && !events.length && <Empty />}
+        <Working notes={all} pause={pause} />
         {event && mistake && (
           <InkLink
             label={`${t('seeMistake')}: ${plain(mistake.title)}`}
@@ -53,7 +55,7 @@ export default function Now() {
           oldest && <NoteCard note={oldest} title={t('reread')} film="mascot-idle" />
         )}
         {question && <Question event={question} />}
-        <Working notes={all} pause={pause} />
+        {event && !question && <AskReminders />}
       </Scroll>
       {all.length > 0 && (
         <View>

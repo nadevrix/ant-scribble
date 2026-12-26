@@ -45,6 +45,7 @@ export const EMPTY: Notebook = {
     pass: 51,
     still: false,
     welcomed: false,
+    asked: false,
   },
   counter: 0,
   device: '',

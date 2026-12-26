@@ -123,4 +123,6 @@ export interface Settings {
   pass: number
   still: boolean
   welcomed: boolean
+  /** Reminders were already offered. */
+  asked: boolean
 }
