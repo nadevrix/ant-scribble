@@ -1,6 +1,6 @@
 <img src="web/public/cover.png" alt="Ant Scribble: messy notes in, clear lessons out. It even tells you when your notebook is wrong." />
 
-**[Try it in the browser](https://ant-scribble.pages.dev/app)** · [Watch the 2-minute video](https://www.youtube.com/watch?v=OYofsl1lfZI) · [Website](https://ant-scribble.pages.dev) · [Android, Windows and Linux](https://github.com/nadevrix/ant-scribble/releases/latest)
+**[Try it in the browser](https://ant-scribble.pages.dev/app)** · [Watch the 2-minute video](https://www.youtube.com/watch?v=OYofsl1lfZI) · [Devpost](https://devpost.com/software/ant-scribble) · [Website](https://ant-scribble.pages.dev) · [Android, Windows and Linux](https://github.com/nadevrix/ant-scribble/releases/latest)
 
 Free, no account. Built by one student for ForgeHacks December 2026.
 
