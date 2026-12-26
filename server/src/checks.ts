@@ -11,6 +11,12 @@ export function readProof(printed: string[]): { result: string; ok: boolean } {
   return { result: '', ok: false }
 }
 
+/** Python's word on whether two answers are the same. Null when it never got to print it. */
+export function readSame(printed: string[]): boolean | null {
+  const said = printed.flatMap((out) => [...out.matchAll(/^SAME:\s*(True|False)\s*$/gm)]).at(-1)?.[1]
+  return said ? said === 'True' : null
+}
+
 /** Turns "1,234.5", "3/4", "2.5e3" or "\frac{3}{4}" into a number. Anything with a letter left over is null. */
 export function toNumber(raw: string): number | null {
   let s = raw
@@ -89,9 +95,14 @@ export function keepPromises(
 
 export type Verdict = 'right' | 'wrong' | 'incomplete' | 'unclear'
 
+/** Telling a student they are wrong needs proof. With units or formulas, two plain numbers are not there to compare. */
+export function needsProof(verdict: Verdict, correct: string, written: string): boolean {
+  return verdict === 'wrong' && (toNumber(correct) === null || toNumber(written) === null)
+}
+
 /** The agent gives an opinion about the notebook; the numbers have the last word. */
 export function settleVerdict(opinion: Verdict, correct: string, written: string): Verdict {
-  if (!written.trim()) return opinion === 'wrong' ? 'wrong' : 'incomplete'
+  if (!written.trim()) return 'incomplete'
   const a = toNumber(correct)
   const b = toNumber(written)
   if (a === null || b === null) return opinion

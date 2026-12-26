@@ -49,6 +49,7 @@ The interesting part is what the AI is **not** allowed to decide:
 | The model agrees with a wrong answer | The engineer solves it first, without seeing the student's work. Comparing is a separate call           |
 | It says it checked, but didn't       | Python has to print the check itself. If it doesn't, the app shows "not confirmed"                      |
 | The verdict contradicts the numbers  | When both answers are numbers, code compares them and has the last word                                 |
+| It calls a correct answer wrong      | Python has to show that both answers differ. Without that proof there is no red circle                  |
 | The spelling fix changes a formula   | Formulas are hidden before the text is sent. If one number or mark moves, the correction is thrown away |
 | It guesses a word it can't read      | It writes `[?]`, or marks the word as deduced. Never with numbers                                       |
 | It invents a date                    | Unsure dates are asked: "Is it Friday, January 8?"                                                      |
@@ -56,6 +57,21 @@ The interesting part is what the AI is **not** allowed to decide:
 | Someone runs up the bill             | The worst possible cost is set aside before each call, per network and per day                          |
 
 Reading a page and solving its two exercises costs about **$0.004**.
+
+## Does it work?
+
+We wrote 64 exercises from calculus, algebra, physics, chemistry and statistics, planted a mistake in 29 of them, and ran them all twice:
+
+| | |
+| --- | --- |
+| Planted mistakes found | 58 of 58 |
+| Exact line quoted | 57 of 58 |
+| Correct answers accepted | 68 of 70 |
+| Correct answers called wrong | 0 of 70 |
+
+In the two that are missing, the app didn't decide. In the first version two correct answers were called wrong, which is why Python now has to prove it. 28 of the exercises were written after that change.
+
+These are typed exercises, not photos, and we wrote them ourselves. The exercises, the script and every answer are in [`server/eval`](server/eval). An exercise takes about 8 seconds and costs about $0.002.
 
 ## Privacy
 

@@ -45,6 +45,16 @@ test('numbers have the last word over the opinion of the agent', () => {
   assert.equal(checks.settleVerdict('right', '7', ''), 'incomplete')
 })
 
+test('nobody is told they are wrong without proof', () => {
+  assert.equal(checks.needsProof('wrong', '0.1667', '16.7%'), true)
+  assert.equal(checks.needsProof('wrong', '44.1', '88.2 m'), true)
+  assert.equal(checks.needsProof('wrong', '7', '9'), false)
+  assert.equal(checks.needsProof('right', 'x+1', '1+x'), false)
+  assert.equal(checks.settleVerdict('wrong', '7', ''), 'incomplete')
+  assert.equal(checks.readSame(['SAME: False\n', 'x = 3\nSAME: True\n']), true)
+  assert.equal(checks.readSame(['they are the SAME: True I think']), null)
+})
+
 test('the spelling fix cannot touch formulas or numbers', () => {
   const note = 'la derivda de $x^2$ es $2x$ [[ex:1]] y vale 3'
   const { text, kept } = checks.hideFormulas(note)
