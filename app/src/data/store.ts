@@ -1,5 +1,6 @@
 // The notebook in memory. Screens read from here; every change is written to disk a moment later.
 import { create } from 'zustand'
+import { eventsFrom, foldersFrom, noteFrom, subjectsFrom } from '../core/repair.ts'
 import type { Event, Folder, Message, Note, Settings, Subject } from '../core/types.ts'
 import * as disk from './disk'
 
@@ -25,6 +26,8 @@ interface State extends Notebook {
   bubble: Bubble | null
   /** Why the ants stopped, if they did */
   pause: '' | 'offline' | 'limit'
+  /** A question that comes from a note. It lives here and not in the address, so a link cannot ask for anyone. */
+  asking: { note: string; text: string } | null
 }
 
 export const EMPTY: Notebook = {
@@ -47,7 +50,13 @@ export const EMPTY: Notebook = {
   device: '',
 }
 
-export const useStore = create<State>(() => ({ ...EMPTY, ready: false, bubble: null, pause: '' }))
+export const useStore = create<State>(() => ({
+  ...EMPTY,
+  ready: false,
+  bubble: null,
+  pause: '',
+  asking: null,
+}))
 export const { getState: get, setState: set } = useStore
 
 const PARTS = ['folders', 'events', 'subjects', 'messages', 'settings', 'counter', 'device'] as const
@@ -62,8 +71,8 @@ export async function load(): Promise<void> {
   for (const key of keys) {
     try {
       if (key.startsWith('note:')) {
-        const note = JSON.parse((await disk.read(key))!) as Note
-        book.notes = { ...book.notes, [note.id]: note }
+        const note = noteFrom(JSON.parse((await disk.read(key))!))
+        if (note) book.notes = { ...book.notes, [note.id]: note }
       } else if ((PARTS as readonly string[]).includes(key)) {
         Object.assign(book, { [key]: JSON.parse((await disk.read(key))!) })
       }
@@ -75,12 +84,12 @@ export async function load(): Promise<void> {
   book.settings = { ...EMPTY.settings, ...book.settings }
   book.device ||= newDevice()
   for (const key of keys) if (key.startsWith('photo:') && !book.notes[key.slice(6)]) await disk.remove(key)
-  // Work that was cut off when the app closed starts again.
-  for (const note of Object.values(book.notes)) {
-    for (const stage of ['read', 'polish', 'file'] as const)
-      if (note.stages[stage] === 'run') note.stages[stage] = 'wait'
-    for (const exercise of note.exercises) if (exercise.state === 'run') exercise.state = 'wait'
-  }
+  book.folders = foldersFrom(book.folders)
+  book.events = eventsFrom(book.events)
+  book.subjects = subjectsFrom(book.subjects)
+  book.messages = (Array.isArray(book.messages) ? book.messages : []).filter(
+    (m) => typeof m?.text === 'string' && Array.isArray(m.uses),
+  )
   set({ ...book, ready: true })
   save(EMPTY, book)
   useStore.subscribe((now, before) => save(before, now))

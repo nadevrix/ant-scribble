@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router'
+import { router } from 'expo-router'
 import { useEffect, useMemo, useState } from 'react'
 import { Platform, Pressable, TextInput, View } from 'react-native'
 import { plain } from '../../core/plain.ts'
@@ -16,7 +16,6 @@ import { isWord, useWords } from '../../words'
 
 export default function Teacher() {
   const t = useWords()
-  const params = useLocalSearchParams<{ note?: string; ask?: string }>()
   const messages = useStore((s) => s.messages)
   const notes = useStore((s) => s.notes)
   const lang = useStore((s) => s.settings.lang)
@@ -36,12 +35,13 @@ export default function Teacher() {
   }
 
   // Coming from a note: she already knows which one, and a chosen exercise is asked right away.
+  const asking = useStore((s) => s.asking)
   useEffect(() => {
-    if (!params.note) return
-    setAbout(params.note)
-    if (params.ask) send(params.ask, params.note)
-    router.setParams({ note: undefined, ask: undefined })
-  }, [params.note, params.ask])
+    if (!asking) return
+    set({ asking: null })
+    setAbout(asking.note)
+    if (asking.text) send(asking.text, asking.note)
+  })
 
   const html = useMemo(() => chatPage(messages, notes), [messages, notes, lang])
   const act = (name: string, arg: string) => {

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { plain } from '../../core/plain.ts'
 import { tryAgain } from '../../data/boss'
-import { changeNote, get, removeNotes, undoable, useStore } from '../../data/store'
+import { changeNote, get, removeNotes, set, undoable, useStore } from '../../data/store'
 import { Ant } from '../../ui/Ant'
 import { buzz, Field, IconButton, InkLink, PencilButton, Row, Say } from '../../ui/basics'
 import { MoveSheet } from '../../ui/MoveSheet'
@@ -66,9 +66,12 @@ export default function NoteScreen() {
     )
   }
 
+  const askTeacher = (text: string) => {
+    set({ asking: { note: id, text } })
+    router.push('/teacher')
+  }
   const act = (name: string, arg: string) => {
-    if (name === 'ask')
-      router.push({ pathname: '/teacher', params: { note: id, ask: t('askExercise', { n: arg }) } })
+    if (name === 'ask') askTeacher(t('askExercise', { n: arg }))
     if (name === 'share') router.push({ pathname: '/share/[id]', params: { id, n: arg } })
     if (name === 'original') setOriginal((x) => !x)
     if (name === 'report') setReporting(true)
@@ -128,7 +131,7 @@ export default function NoteScreen() {
                 icon="teacher"
                 label={t('askNote')}
                 style={{ flex: 1 }}
-                onPress={() => router.push({ pathname: '/teacher', params: { note: id } })}
+                onPress={() => askTeacher('')}
               />
             </Row>
           </View>

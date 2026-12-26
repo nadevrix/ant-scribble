@@ -6,6 +6,7 @@ import { agendaOf, mapOf, noteForAgents, search } from '../src/core/map.ts'
 import { inline, maybeMath, packPage, toHtml, unpackPage } from '../src/core/markdown.ts'
 import { alarms, mostUrgent } from '../src/core/order.ts'
 import { plain } from '../src/core/plain.ts'
+import { eventFrom, foldersFrom, noteFrom, subjectsFrom } from '../src/core/repair.ts'
 import type { Event, Note } from '../src/core/types.ts'
 
 const now = new Date(2026, 11, 26, 9, 0)
@@ -163,4 +164,29 @@ test('the page and its exercises travel together and come back apart', () => {
   assert.deepEqual(unpackPage(packed, 2), { body: 'Hello\n\n[[ex:1]]', statements: ['one 1', 'two'] })
   assert.equal(unpackPage(packed.replace('[[ex:2]]', ''), 2), null)
   assert.deepEqual(unpackPage('Only text', 0), { body: 'Only text', statements: [] })
+})
+
+test('a damaged copy loses pieces but never breaks the app', () => {
+  assert.equal(noteFrom({ id: '../x', body: 'a' }), null)
+  assert.equal(noteFrom('n1'), null)
+  const fixed = noteFrom({
+    id: 'n3',
+    title: 7,
+    exercises: [null, { state: 'done', statement: 'a' }, 'x'],
+    stages: { read: 'run' },
+  })!
+  assert.equal(fixed.title, '')
+  assert.deepEqual(
+    fixed.exercises.map((e) => e.state),
+    ['wait'],
+  )
+  assert.deepEqual(fixed.stages, { read: 'wait', polish: 'wait', file: 'wait' })
+  assert.ok(mapOf([{ ...fixed, subject: 'A' }]).includes('(n3)'))
+  const e = eventFrom({ id: 'e1', date: 'tomorrow', time: 5, kind: 'party', steps: [{ minutes: 'a' }] })!
+  assert.deepEqual([e.date, e.time, e.kind, e.steps[0].minutes], ['', '', 'other', 5])
+  assert.deepEqual(foldersFrom([{ topic: 'x' }, { subject: 'A', topic: null }]), [
+    { subject: 'A', topic: '' },
+  ])
+  assert.equal(subjectsFrom([{ name: 'A', max: 0 }])[0].max, 1)
+  assert.deepEqual(noteFrom(note({}))!.id, 'n1')
 })
