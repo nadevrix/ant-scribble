@@ -1,0 +1,97 @@
+import { router } from 'expo-router'
+import { useState } from 'react'
+import { View } from 'react-native'
+import { addPage, resume } from '../data/boss'
+import { takePhotos } from '../data/photos'
+import { get, say } from '../data/store'
+import { Ant } from '../ui/Ant'
+import { Field, PencilButton, Say } from '../ui/basics'
+import { Header, Screen, Scroll } from '../ui/screen'
+import { useWide } from '../ui/theme'
+import { useWords } from '../words'
+
+export default function Add() {
+  const t = useWords()
+  const wide = useWide()
+  const [wish, setWish] = useState('')
+  const [text, setText] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+
+  const finish = (count: number) => {
+    // Adding something is asking the ants to work: if they had stopped, they try again now.
+    if (get().pause === 'offline') resume()
+    say(count === 1 ? t('antsHaveIt') : t('antsHaveThem', { n: count }))
+    router.dismissTo('/')
+  }
+  const photos = async (from: 'camera' | 'library') => {
+    setBusy(true)
+    try {
+      const taken = await takePhotos(from)
+      if (taken === null) say(t('noCamera'))
+      else if (taken.length) {
+        for (const photo of taken) await addPage({ photo, wish: wish.trim() })
+        finish(taken.length)
+      }
+    } catch (error) {
+      console.warn('photos', error)
+      say(t('failed'))
+    }
+    setBusy(false)
+  }
+  const camera = (
+    <PencilButton
+      key="c"
+      quiet={wide}
+      icon="camera"
+      label={t('takePhoto')}
+      disabled={busy}
+      onPress={() => photos('camera')}
+    />
+  )
+  const gallery = (
+    <PencilButton
+      key="g"
+      quiet={!wide}
+      icon="gallery"
+      label={t('fromGallery')}
+      disabled={busy}
+      onPress={() => photos('library')}
+    />
+  )
+  return (
+    <Screen bottom>
+      <Header title={t('addPage')} back />
+      <Scroll>
+        {text === null ? (
+          <>
+            <View style={{ alignItems: 'center' }}>
+              <Ant film={busy ? 'organizer-walk' : 'organizer-carry'} size={180} />
+            </View>
+            {wide ? [gallery, camera] : [camera, gallery]}
+            <PencilButton
+              quiet
+              icon="paper"
+              label={t('writeIt')}
+              disabled={busy}
+              onPress={() => setText('')}
+            />
+          </>
+        ) : (
+          <>
+            <Field value={text} onChangeText={setText} placeholder={t('pasteHere')} multiline autoFocus />
+            <PencilButton
+              label={t('giveToAnts')}
+              disabled={text.trim().length < 3}
+              onPress={async () => {
+                await addPage({ text: text.trim(), wish: wish.trim() })
+                finish(1)
+              }}
+            />
+          </>
+        )}
+        <Field label={t('whereGoes')} placeholder={t('whereExample')} value={wish} onChangeText={setWish} />
+        <Say voice="small">{t('privacyLine')}</Say>
+      </Scroll>
+    </Screen>
+  )
+}

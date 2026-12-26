@@ -1,0 +1,152 @@
+{
+  "en": {
+    "title": "Integration by parts",
+    "original": "# Integration by parts\n\nexam: friday, jan 8, 10:00\n\nformula: $\\int u\\,dv = uv - \\int v\\,du$\n\nits good when one part gets simpler wen you derivate it, like the x\n\n[[ex:1]]",
+    "body": "# Integration by parts\n\nExam: Friday, Jan 8, 10:00\n\nFormula: $\\int u\\,dv = uv - \\int v\\,du$\n\nIt's good when one part gets simpler when you differentiate it, like the x\n\n[[ex:1]]",
+    "changes": [
+      {
+        "before": "its",
+        "after": "It's"
+      },
+      {
+        "before": "wen",
+        "after": "when"
+      },
+      {
+        "before": "derivate",
+        "after": "differentiate"
+      },
+      {
+        "before": "exam:",
+        "after": "Exam:"
+      },
+      {
+        "before": "friday,",
+        "after": "Friday,"
+      },
+      {
+        "before": "formula:",
+        "after": "Formula:"
+      }
+    ],
+    "subject": "Mathematics",
+    "topic": "Calculus",
+    "level": 3,
+    "line": "Integration by parts: formula, choosing u by simplification, worked example x·e^x",
+    "event": {
+      "title": "Integration by parts exam",
+      "kind": "exam",
+      "written": "friday, jan 8, 10:00",
+      "date": "2027-01-08",
+      "time": "10:00"
+    },
+    "exercise": {
+      "statement": "Exercise 1: $\\int_0^1 x e^x\\,dx$",
+      "work": "u = x, dv = e^x dx\n$= x e^x - \\int e^x\\,dx$\n$= [x e^x + e^x]_0^1$",
+      "answer": "$2e - 1$",
+      "solution": {
+        "kind": "calculated",
+        "needs": "",
+        "steps": [
+          {
+            "say": "Find an antiderivative of $x e^x$ by integration by parts with $u=x$ and $dv=e^x\\,dx$.",
+            "math": "\\int x e^x\\,dx = x e^x - e^x + C"
+          },
+          {
+            "say": "Evaluate the antiderivative at the upper limit $x=1$.",
+            "math": "F(1)=e\\cdot 1 - e = 0"
+          },
+          {
+            "say": "Evaluate the antiderivative at the lower limit $x=0$.",
+            "math": "F(0)=0\\cdot e^0 - e^0 = -1"
+          },
+          {
+            "say": "Subtract the lower value from the upper value.",
+            "math": "\\int_0^1 x e^x\\,dx = F(1)-F(0) = 0-(-1) = 1"
+          }
+        ],
+        "answer": "1",
+        "number": "1",
+        "how": "Sympy's symbolic integral, the antiderivative evaluated at the limits, and scipy quad numerical integration all agree on 1.",
+        "confirmed": true
+      },
+      "comparison": {
+        "verdict": "wrong",
+        "line": "$= [x e^x + e^x]_0^1$",
+        "why": "The minus sign from the integration by parts was lost when integrating e^x, so the antiderivative became x e^x + e^x instead of x e^x - e^x.",
+        "fix": "[x e^x - e^x]_0^1"
+      }
+    }
+  },
+  "es": {
+    "title": "Integración por partes",
+    "original": "# Integracion por partes\n\nexamen: viernes 8 de enero, 10:00\n\nformula: $$\\int u\\,dv = uv - \\int v\\,du$$\n\nsirve cuando una parte se ase mas simple al deribar, como la x\n\n[[ex:1]]",
+    "body": "# Integración por partes\n\nexamen: viernes 8 de enero, 10:00\n\nformula: $$\\int u\\,dv = uv - \\int v\\,du$$\n\nsirve cuando una parte se hace más simple al derivar, como la x\n\n[[ex:1]]",
+    "changes": [
+      {
+        "before": "Integracion",
+        "after": "Integración"
+      },
+      {
+        "before": "ase",
+        "after": "hace"
+      },
+      {
+        "before": "deribar",
+        "after": "derivar"
+      },
+      {
+        "before": "mas",
+        "after": "más"
+      }
+    ],
+    "subject": "Matemáticas",
+    "topic": "Cálculo integral",
+    "level": 3,
+    "line": "Integración por partes: fórmula ∫u dv = uv − ∫v du y cómo elegir u con ejemplos",
+    "event": {
+      "title": "Examen de integración por partes",
+      "kind": "exam",
+      "written": "viernes 8 de enero, 10:00",
+      "date": "2027-01-08",
+      "time": "10:00"
+    },
+    "exercise": {
+      "statement": "Ejercicio 1: $\\int_{0}^{1} x e^x\\,dx$, con $u = x$, $dv = e^x\\,dx$",
+      "work": "u = x, dv = e^x dx\n= x e^x - ∫ e^x dx\n= [x e^x + e^x] de 0 a 1",
+      "answer": "2e - 1",
+      "solution": {
+        "kind": "calculated",
+        "needs": "",
+        "steps": [
+          {
+            "say": "Aplicamos integración por partes con u = x y dv = e^x dx, así que du = dx y v = e^x.",
+            "math": "\\int_0^1 x e^x\\,dx = \\left[x e^x\\right]_0^1 - \\int_0^1 e^x\\,dx"
+          },
+          {
+            "say": "Calculamos la integral restante de e^x.",
+            "math": "\\int_0^1 e^x\\,dx = \\left[e^x\\right]_0^1 = e - 1"
+          },
+          {
+            "say": "Evaluamos el término de frontera.",
+            "math": "\\left[x e^x\\right]_0^1 = e - 0 = e"
+          },
+          {
+            "say": "Restamos ambos resultados.",
+            "math": "e - (e - 1) = 1"
+          }
+        ],
+        "answer": "1",
+        "number": "1",
+        "how": "Verificado con SymPy (integral directa), con la integración por partes evaluada numéricamente y con quad de SciPy; los tres dan 1.",
+        "confirmed": true
+      },
+      "comparison": {
+        "verdict": "wrong",
+        "line": "= [x e^x + e^x] de 0 a 1",
+        "why": "Al restar la integral de e^x, su primitiva debe entrar con signo negativo, pero el signo se cambió a positivo.",
+        "fix": "\\left[x e^x - e^x\\right]_0^1"
+      }
+    }
+  }
+}

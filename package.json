@@ -1,17 +1,20 @@
 {
   "name": "ant-scribble",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "workspaces": [
     "server",
-    "web"
+    "web",
+    "app"
   ],
   "scripts": {
     "dev": "npm run dev -w server",
-    "test": "npm test -w server",
-    "check": "biome check --write . && npm test",
-    "tidy": "biome check --write ."
+    "app": "npm start -w app",
+    "build": "npm run build -w web && npm run build -w app",
+    "deploy": "npm run build && npm run deploy -w server",
+    "test": "npm test -w server && npm test -w app",
+    "check": "biome check --write . && npm run types -w app && npm test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12"
