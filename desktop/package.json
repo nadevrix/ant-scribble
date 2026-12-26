@@ -1,0 +1,56 @@
+{
+  "name": "ant-scribble-desktop",
+  "productName": "Ant Scribble",
+  "version": "1.0.0",
+  "description": "Messy notes in, clear lessons out.",
+  "author": "nadevrix",
+  "homepage": "https://ant-scribble.pages.dev",
+  "private": true,
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "dev.nadevrix.antscribble",
+    "directories": {
+      "output": "release",
+      "buildResources": "."
+    },
+    "files": [
+      "main.js",
+      "icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../server/public/app",
+        "to": "app-web"
+      }
+    ],
+    "electronLanguages": [
+      "en-US",
+      "es",
+      "es-419"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png",
+      "artifactName": "AntScribble-Setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "icon.png",
+      "category": "Education",
+      "artifactName": "AntScribble.${ext}"
+    }
+  }
+}
